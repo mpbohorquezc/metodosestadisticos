@@ -1,0 +1,355 @@
+---
+title: "Pruebas Estadísticas de Normalidad"
+subtitle: "Fundamentos Teóricos, Simulación de Datos e Implementación en R"
+author: "Martha Bohorquez"
+date: today
+lang: es
+format:
+  html:
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    theme: cosmo
+    code-fold: false
+    embed-resources: true
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Introducción y Planteamiento General
+Muchos procedimientos (prueba de hipótesis e intervalos de confianza para medias y varianzas, regresión lineal, análisis de varianza) suponen normalidad de los datos o de los residuos. Para muestras grandes el teorema central del límite permite llevar a cabo inferencia sobre la media, pero no sobre las varianzas. Para la inferencia sobre las varianzas es indispensable el supuesto de normalidad sobre la variable en estudio. La evaluación de este supuesto combina valores de **algunos estadísticos descriptivos**, **gráficos** y **pruebas de hipótesis**.
+
+**De manera conceptual la hipótesis general es:**
+
+$H_0$: la muestra proviene de una distribución normal  
+$H_1$: la muestra no proviene de una distribución normal
+
+Formalmente,
+
+::: {.callout-note}
+## Prueba de Bondad de Ajuste a la Normalidad
+Evaluar si una muestra aleatoria $X_1, X_2, \dots, X_n$ proviene de una población con distribución normal $\mathcal{N}(\mu, \sigma^2)$. 
+
+$\mu$ y $\sigma^2$, son los parámetros media y varianza. Por lo tanto, la hipótesis es compuesta, se prueba el supuesto distribucional con unos parámetros específicos.
+
+**Sistema de hipótesis**:
+
+* $H_0$: Los datos siguen una distribución normal, $F(x) = \Phi\left(\frac{x-\mu}{\sigma}\right)$.
+* $H_1$: Los datos no siguen una distribución normal, $F(x) \neq \Phi\left(\frac{x-\mu}{\sigma}\right)$.
+:::
+
+Las seis pruebas abordadas en este documento se clasifican según su enfoque metodológico:
+
+1. **Basadas en correlación y regresión:** Prueba de Shapiro-Wilk.
+2. **Basadas en la función de distribución empírica (EDF):** Pruebas de Lilliefors y Anderson-Darling.
+3. **Basadas en momentos muestrales (asimetría y curtosis):** Pruebas de Jarque-Bera, D'Agostino y Anscombe-Glynn.
+
+---
+
+## Fundamentos Teóricos de las Pruebas
+
+### Prueba de Shapiro-Wilk (1965)
+
+Compara los estadísticos de orden muestrales $X_{(1)} \le X_{(2)} \le \dots \le X_{(n)}$ con los valores esperados de los estadísticos de orden de una distribución normal estándar. Esto es, compara los datos ordenados con los valores esperados de una normal (correlación al cuadrado). $W$ cercano a 1 apoya normalidad. Es la prueba más potente en general para $n < 5000$. 
+
+$$
+W = \frac{\left(\sum_{i=1}^{n} a_i X_{(i)}\right)^2}{\sum_{i=1}^{n} (X_i - \bar{X})^2}
+$$
+
+donde $a = (a_1, \dots, a_n) = \frac{m^\top V^{-1}}{\sqrt{m^\top V^{-1} V^{-1} m}}$, siendo $m$ el vector de medias y $V$ la matriz de covarianzas de los estadísticos de orden normales.
+
+* **Criterio de decisión:** $W \in (0, 1]$. Valores cercanos a $1$ indican ajuste a la normalidad; valores pequeños conducen al rechazo de $H_0$.
+* **Propiedades:** Posee la mayor potencia estadística general en muestras pequeñas y moderadas ($3 \le n \le 5000$), aunque es sensible a la presencia de empates en los datos.
+
+### Prueba de Lilliefors (1967)
+
+Se suele presentar como una adaptación de la prueba de Kolmogorov-Smirnov diseñada para los casos en que la media $\mu$ y la varianza $\sigma^2$ poblacionales son desconocidas y deben estimarse mediante $\bar{X}$ y $S^2$. Sin embargo, usualmente para todas las pruebas es necesario estimar a partir de la muestra estos parámetros, haciendo que las pruebas pierdan potencia. El estadístico de prueba es la máxima distancia entre la función de distribución empírica y la distribución normal ajustada, es decir, propuesta en la hipotesis nula.
+
+$$
+D = \sup_{x} \left| F_n(x) - \Phi\left(\frac{x - \bar{X}}{S}\right) \right|
+$$
+
+donde $F_n(x) = \frac{1}{n}\sum_{i=1}^{n} \mathbb{I}(X_i \le x)$ es la función de distribución empírica y $\Phi$ es la función de distribución acumulada normal estándar.
+
+* **Criterio de decisión:** Se rechaza $H_0$ si $D$ supera el valor crítico tabulado mediante simulación de Monte Carlo (los valores críticos de Kolmogorov-Smirnov estándar resultan demasiado conservadores).
+* **Propiedades:** Presenta mayor sensibilidad a las desviaciones en el centro de la distribución que en los extremos (colas).
+
+### Prueba de Anderson-Darling (1954)
+
+Es una prueba cuadrática basada en la función de distribución empírica (EDF) que asigna mayor ponderación a las discrepancias ocurridas en las colas de la distribución. Compara la distribución empírica con la normal, pero **da más peso a las colas**. Valores grandes del estadístico $A^2$ indican que la muestra se aleja del supuesto de normalidad. Esta prueba es muy buena para detectar colas pesadas.
+
+$$
+A^2 = -n - \frac{1}{n} \sum_{i=1}^{n} (2i - 1) \left[ \ln \Phi(Z_{(i)}) + \ln\left(1 - \Phi(Z_{(n+1-i)})\right) \right]
+$$
+
+donde $Z_{(i)} = \frac{X_{(i)} - \bar{X}}{S}$ son los estadísticos de orden estandarizados. Para muestras finitas se aplica la corrección $A^{*2} = A^2 \left(1 + \frac{0.75}{n} + \frac{2.25}{n^2}\right)$.
+
+* **Propiedades:** Supera en potencia a la prueba de Lilliefors cuando la falta de normalidad se manifiesta mediante colas pesadas o ligeras.
+
+### Prueba de Jarque-Bera (1980)
+
+Prueba asintótica conjunta que evalúa si el coeficiente de asimetría ($S$) y el coeficiente de curtosis ($K$) muestrales coinciden con los valores teóricos de una distribución normal ($S = 0$ y $K = 3$). Útil con muestras grandes; con $n$ pequeño la aproximación $\chi^2$ es pobre.
+
+$$
+JB = \frac{n}{6} \left( S^2 + \frac{(K - 3)^2}{4} \right)
+$$
+
+donde:
+
+$$
+S = \frac{\frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^3}{\left(\frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^2\right)^{3/2}}, \qquad K = \frac{\frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^4}{\left(\frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^2\right)^2}
+$$
+
+* **Distribución bajo $H_0$:** Asintóticamente $JB \xrightarrow{d} \chi^2_{(2)}$.
+* **Propiedades:** Ampliamente utilizada en econometría y series de tiempo; requiere tamaños muestrales grandes ($n > 50$) para que la aproximación $\chi^2$ sea precisa.
+
+### Prueba de Asimetría de D'Agostino (1970)
+
+- $H_0$: asimetría = 0 (simetría).
+- Un rechazo indica que la no normalidad viene del **sesgo**.
+Evalúa de manera aislada si la distribución presenta sesgo significativo ($H_0: \sqrt{\beta_1} = 0$) transformando la asimetría muestral $\sqrt{b_1}$ en una variable normal estándar.
+
+$$
+Z(\sqrt{b_1}) = \delta \ln \left( \frac{Y}{\alpha} + \sqrt{\left(\frac{Y}{\alpha}\right)^2 + 1} \right)
+$$
+
+donde $Y = \sqrt{b_1} \sqrt{\frac{(n+1)(n+3)}{6(n-2)}}$ y $\delta, \alpha$ son parámetros analíticos que dependen de $n$.
+
+* **Distribución bajo $H_0$:** $Z(\sqrt{b_1}) \sim \mathcal{N}(0, 1)$, válida incluso en muestras moderadas ($n \ge 8$).
+* **Propiedades:** Permite diagnosticar si el rechazo de normalidad se debe específicamente a asimetría (cola derecha o izquierda).
+
+### Prueba de Curtosis de Anscombe-Glynn (1983)
+
+- $H_0$: curtosis = 3 (la de la normal).
+- Un rechazo indica colas más pesadas o más ligeras que las de la normal.
+
+Evalúa de manera aislada si la curtosis poblacional corresponde a la mesocurtosis normal ($H_0: \beta_2 = 3$), detectando distribuciones leptocúrticas (colas pesadas) o platicúrticas (colas ligeras).
+
+Se calcula la curtosis muestral $b_2 = \frac{m_4}{m_2^2}$, se estandariza mediante su media $E(b_2) = \frac{3(n-1)}{n+1}$ y varianza $\text{Var}(b_2)$, y se aplica la transformación de Wilson-Hilferty:
+
+$$
+Z(b_2) = \frac{\left(1 - \frac{2}{9A}\right) - \left(\frac{1 - 2/A}{1 + x\sqrt{2/(A-4)}}\right)^{1/3}}{\sqrt{2/(9A)}}
+$$
+
+* **Distribución bajo $H_0$:** $Z(b_2) \sim \mathcal{N}(0, 1)$ para $n \ge 20$.
+* **Nota:** La combinación $K^2 = Z(\sqrt{b_1})^2 + Z(b_2)^2 \sim \chi^2_{(2)}$ conforma la conocida prueba ómnibus de D'Agostino-Pearson.
+
+---
+
+## Síntesis Comparativa
+
+| Prueba | Enfoque | Estadístico | Fortaleza Principal |
+| :--- | :--- | :--- | :--- |
+| **Shapiro-Wilk** | Regresión / Orden | $W \in (0,1]$ | Máxima potencia general ($n \le 5000$) |
+| **Lilliefors** | EDF (Supremo) | $D$ | Sensible al centro de la distribución |
+| **Anderson-Darling** | EDF (Ponderada) | $A^2$ | Alta sensibilidad en las colas |
+| **Jarque-Bera** | Momentos ($S$ y $K$) | $JB \sim \chi^2_2$ | Estándar en series y muestras grandes |
+| **D'Agostino** | Tercer momento | $Z(\sqrt{b_1}) \sim \mathcal{N}(0,1)$ | Detecta exclusivamente asimetría |
+| **Anscombe-Glynn** | Cuarto momento | $Z(b_2) \sim \mathcal{N}(0,1)$ | Detecta exceso o defecto de curtosis |
+---
+
+## Ejemplo Práctico con Datos Simulados en R
+
+Para ilustrar el comportamiento y la sensibilidad de cada prueba, se simula de cuatro distintos escenarios distribucionales: Normal, Exponencial que es un caso particular de la distribución Gamma, t-student y uniforme para ilustrar el desempeño de las pruebas.
+
+### Generación de los Datos
+
+```{r}
+library(moments)   # jarque.test, agostino.test, anscombe.test
+library(nortest)   # lillie.test, ad.test
+library(ggplot2)
+library(dplyr)
+
+set.seed(2026)
+n <- 100
+datos <- data.frame(
+  normal      = rnorm(n, mean = 100, sd = 15),
+  sesgada     = rexp(n, rate = 1 / 15),
+  colas_pesadas = rt(n, df = 3),
+  uniforme    = runif(n, 60, 140)
+)
+
+#| fig-height: 4.5
+library(dplyr)
+library(ggplot2)
+
+datos_l <- datos |>
+  tidyr::pivot_longer(everything(), names_to = "escenario", values_to = "x")
+
+# Normal ajustada: misma media y desviación estándar de cada escenario
+curva_normal <- datos_l |>
+  group_by(escenario) |>
+  reframe(xs   = seq(min(x), max(x), length.out = 200),
+          dens = dnorm(xs, mean = mean(x), sd = sd(x)))
+
+ggplot(datos_l, aes(x)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 15,
+                 fill = "lightblue", color = "white") +
+  geom_density(aes(color = "Densidad estimada"), linewidth = 1) +
+  geom_line(data = curva_normal,
+            aes(x = xs, y = dens, color = "Normal ajustada"),
+            linewidth = 1, linetype = "dashed") +
+  scale_color_manual(values = c("Densidad estimada" = "blue",
+                                "Normal ajustada"   = "red")) +
+  facet_wrap(~ escenario, scales = "free") +
+  labs(x = "x", y = "Densidad", color = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+```{r}
+#| fig-height: 4.5
+datos |>
+  tidyr::pivot_longer(everything(), names_to = "escenario", values_to = "x") |>
+  ggplot(aes(sample = x)) +
+  stat_qq() + stat_qq_line(color = "red") +
+  facet_wrap(~ escenario, scales = "free") +
+  theme_minimal()
+```
+
+Los puntos deben seguir la línea. Curvas en forma de J indican asimetría; colas que se separan indican colas pesadas.
+
+## Shapiro-Wilk
+
+
+```{r}
+shapiro.test(datos$normal)
+shapiro.test(datos$sesgada)
+```
+
+## Lilliefors
+
+
+
+```{r}
+lillie.test(datos$normal)
+lillie.test(datos$colas_pesadas)
+```
+
+## Anderson-Darling
+
+```{r}
+ad.test(datos$normal)
+ad.test(datos$colas_pesadas)
+```
+
+## Jarque-Bera
+
+$$JB = \frac{n}{6}\left(S^2 + \frac{(K-3)^2}{4}\right) \sim \chi^2_2$$
+
+-
+
+```{r}
+jarque.test(datos$normal)
+jarque.test(datos$sesgada)
+```
+
+## D'Agostino (asimetría)
+
+```{r}
+agostino.test(datos$normal)
+agostino.test(datos$sesgada)
+```
+
+## Anscombe-Glynn (curtosis)
+
+```{r}
+anscombe.test(datos$normal)
+anscombe.test(datos$colas_pesadas)
+```
+
+## Función para aplicar todas las pruebas
+
+```{r}
+pruebas_normalidad <- function(x) {
+  pr <- list(shapiro.test(x), lillie.test(x), ad.test(x),
+             jarque.test(x), agostino.test(x), anscombe.test(x))
+  data.frame(
+    Prueba = c("Shapiro-Wilk", "Lilliefors", "Anderson-Darling",
+               "Jarque-Bera", "D'Agostino (asimetría)",
+               "Anscombe-Glynn (curtosis)"),
+    H0 = c(rep("Normalidad", 4), "Asimetría = 0", "Curtosis = 3"),
+    Estadistico = sapply(pr, function(p) unname(p$statistic[1])),
+    p_valor = sapply(pr, function(p) p$p.value)
+  ) |> mutate(across(where(is.numeric), ~ round(.x, 4)))
+}
+```
+
+## Resultados: datos normales
+
+```{r}
+pruebas_normalidad(datos$normal)
+```
+
+Con datos realmente normales se espera no rechazar $H_0$ (p > 0.05), aunque con $\alpha = 0.05$ una de cada 20 pruebas rechazará por azar.
+
+## Resultados: datos asimétricos
+
+```{r}
+pruebas_normalidad(datos$sesgada)
+```
+
+Debe rechazar en D'Agostino (sesgo) y en las pruebas globales.
+
+## Resultados: colas pesadas
+
+```{r}
+pruebas_normalidad(datos$colas_pesadas)
+```
+
+Debe rechazar sobre todo en Anscombe-Glynn (curtosis) y Anderson-Darling.
+
+## Resultados: uniforme
+
+```{r}
+pruebas_normalidad(datos$uniforme)
+```
+
+Simétrica, pero con colas ligeras: D'Agostino no rechaza y Anscombe-Glynn sí.
+
+## Comparación de potencia por simulación
+
+Proporción de rechazos con $\alpha = 0.05$, $n = 50$, 500 réplicas:
+
+```{r}
+#| cache: true
+set.seed(1)
+tasa_rechazo <- function(gen, n = 50, B = 500) {
+  fs <- list(Shapiro = shapiro.test, Lilliefors = lillie.test,
+             Anderson = ad.test, JarqueBera = jarque.test,
+             Agostino = agostino.test, Anscombe = anscombe.test)
+  rech <- replicate(B, {
+    x <- gen(n)
+    sapply(fs, function(f) f(x)$p.value < 0.05)
+  })
+  rowMeans(rech)
+}
+
+res <- rbind(
+  Normal      = tasa_rechazo(function(n) rnorm(n)),
+  Exponencial = tasa_rechazo(function(n) rexp(n)),
+  t3          = tasa_rechazo(function(n) rt(n, 3)),
+  Uniforme    = tasa_rechazo(function(n) runif(n))
+)
+round(res, 3)
+```
+
+## Recomendaciones prácticas
+
+1. Empezar con medidas numéricas y gráficos (histograma, densidad y Q-Q), luego aplica pruebas.
+2. Con $n$ grande, las pruebas rechazan porque las desviaciones son muy pequeñas; con $n$ pequeño, casi nunca rechazan. De ahí la importancia de la parte exploratoria y de visualización previa.
+3. Si el objetivo es el modelo de regresión los supuestos se evalúan sobre los residuales. Por lo tanto, evaluar la normalidad **por grupo o en los residuos del modelo seleccionado**. 
+4. Si se rechaza y es necesaria la normalidad para un procedimiento posterior, se puede transformar la variable por ejemplo con las funciones logaritmo, raíz cuadrada o tangente hiperbólica, o de forma mas general usando la transformación Box-Cox.
+
+## Resumen
+
+- Seis pruebas, tres enfoques: distribución empírica (Lilliefors, Anderson-Darling), regresión sobre cuantiles (Shapiro-Wilk) y momentos (Jarque-Bera, D'Agostino, Anscombe-Glynn).
+- Ninguna es universalmente mejor: la potencia depende de la forma de la desviación.
+- Las pruebas de forma explican **por qué** se rechaza la normalidad.
+
+
