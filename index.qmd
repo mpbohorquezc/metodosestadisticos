@@ -1,0 +1,3 @@
+# Métodos estadísticos
+
+## Teoría y ejemplos desarrollados en el software libre R cran.

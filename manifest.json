@@ -4,14 +4,14 @@
   "platform": "4.6.2",
   "metadata": {
     "appmode": "quarto-static",
-    "primary_rmd": "PresentaciónPRuebasNormalidad.qmd",
+    "primary_rmd": "index.qmd",
     "primary_html": null,
     "content_category": null,
     "has_parameters": false
   },
   "quarto": {
     "version": "1.11.9",
-    "engines": ["knitr"]
+    "engines": ["knitr", "markdown"]
   },
   "packages": {
     "EnvStats": {
@@ -2295,6 +2295,186 @@
     }
   },
   "files": {
+    "_quarto.yml": {
+      "checksum": "f0ec9062475f0302a62a5410e4f91c8c"
+    },
+    "_site/index.html": {
+      "checksum": "0cd94b429ddba07a5b696845a50d3679"
+    },
+    "_site/PresentaciónPRuebasNormalidad_files/figure-html/unnamed-chunk-1-1.png": {
+      "checksum": "868dca729d656f0ee713f4294f3ccde4"
+    },
+    "_site/PresentaciónPRuebasNormalidad_files/figure-html/unnamed-chunk-2-1.png": {
+      "checksum": "f7388957ea07281f7dea01599dcfb77f"
+    },
+    "_site/PresentaciónPRuebasNormalidad.html": {
+      "checksum": "c42a2572e8c8bcd3d214764e0ebb3866"
+    },
+    "_site/pruebas_normalidad_files/figure-html/unnamed-chunk-1-1.png": {
+      "checksum": "683a06fa4a4739b05fe8a1c4f8e4995b"
+    },
+    "_site/pruebas_normalidad_files/figure-html/unnamed-chunk-15-1.png": {
+      "checksum": "1477184f050da48ec7bcf680dce5f07a"
+    },
+    "_site/pruebas_normalidad_files/figure-html/unnamed-chunk-2-1.png": {
+      "checksum": "f7388957ea07281f7dea01599dcfb77f"
+    },
+    "_site/pruebas_normalidad.html": {
+      "checksum": "c670f281aeee38fe1b6450141a79afcb"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-10-1.png": {
+      "checksum": "3a8889296e6fcdfb53dcfe0e97fb3957"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-10-2.png": {
+      "checksum": "3e028b85d1ee46e65923c184b5bc6e0c"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-10-3.png": {
+      "checksum": "d735d9ad30cffa727b1a4ec0d03163d3"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-10-4.png": {
+      "checksum": "695c0f3096e29f15d93986d51f6c9729"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-11-1.png": {
+      "checksum": "1750b160d62541f3f6c353f3ca0db525"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-12-1.png": {
+      "checksum": "6123bd075f8a524c1e013b2365c90a37"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-14-1.png": {
+      "checksum": "c6ebbf07ddb554efc088622ba3e5633d"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-2-1.png": {
+      "checksum": "6763aed27366c237c7d859e2090e6a5c"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-2-2.png": {
+      "checksum": "80a4d46272d671b4dab0934b7736b9ca"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-3-1.png": {
+      "checksum": "30c2a9bc2898e7badaa58c944caf8dbc"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-4-1.png": {
+      "checksum": "1750b160d62541f3f6c353f3ca0db525"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-5-1.png": {
+      "checksum": "6123bd075f8a524c1e013b2365c90a37"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-5-2.png": {
+      "checksum": "3e028b85d1ee46e65923c184b5bc6e0c"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-5-3.png": {
+      "checksum": "d735d9ad30cffa727b1a4ec0d03163d3"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-5-4.png": {
+      "checksum": "695c0f3096e29f15d93986d51f6c9729"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-6-1.png": {
+      "checksum": "6123bd075f8a524c1e013b2365c90a37"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-9-1.png": {
+      "checksum": "30c2a9bc2898e7badaa58c944caf8dbc"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/bootstrap/bootstrap-db7494e0ae1303a57534186161929f86.min.css": {
+      "checksum": "db7494e0ae1303a57534186161929f86"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/bootstrap/bootstrap-icons.css": {
+      "checksum": "886da841d7421705f715f600c5ff11bb"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/bootstrap/bootstrap-icons.woff": {
+      "checksum": "efe54401ef52214fd3b701e23ff88c5f"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/bootstrap/bootstrap.min.js": {
+      "checksum": "e2b09c06f0e714b6144a6788a28e3950"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/clipboard/clipboard.min.js": {
+      "checksum": "15f52a1ee547f2bdd46e56747332ca2d"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/quarto-html/anchor.min.js": {
+      "checksum": "91bcf6cd1fd88fec3f109811e5fc3546"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/quarto-html/popper.min.js": {
+      "checksum": "3a4a291ccf3f1ea0f82b641542fd3827"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css": {
+      "checksum": "63b5708e65d6cd79cd7618c58d0c21e7"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/quarto-html/quarto.js": {
+      "checksum": "9bda8df81e66194b1ab694f468d9d599"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/quarto-html/scrollable-regions/scrollable-regions.js": {
+      "checksum": "63e1b4fb86651777d6ca88c29f7c1180"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/quarto-html/tabsets/tabsets.js": {
+      "checksum": "e8d6a8862b33ccc461f8fd532e05b365"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/quarto-html/tippy.css": {
+      "checksum": "ebd6f8ce46a677e1a4f5f8a8317109a9"
+    },
+    "_site/PruebHipUnaYDosMedias_var_files/libs/quarto-html/tippy.umd.min.js": {
+      "checksum": "d828775275749701b48bd9d958814111"
+    },
+    "_site/PruebHipUnaYDosMedias_var.html": {
+      "checksum": "2f321daf2eb66b9a7e3cbcd3ba84f772"
+    },
+    "_site/search.json": {
+      "checksum": "2ea3dd844c0921e7fde95399954eecd7"
+    },
+    "_site/site_libs/bootstrap/bootstrap-31e26fbd909344beaa23b142548656c7.min.css": {
+      "checksum": "31e26fbd909344beaa23b142548656c7"
+    },
+    "_site/site_libs/bootstrap/bootstrap-icons.css": {
+      "checksum": "886da841d7421705f715f600c5ff11bb"
+    },
+    "_site/site_libs/bootstrap/bootstrap-icons.woff": {
+      "checksum": "efe54401ef52214fd3b701e23ff88c5f"
+    },
+    "_site/site_libs/bootstrap/bootstrap.min.js": {
+      "checksum": "e2b09c06f0e714b6144a6788a28e3950"
+    },
+    "_site/site_libs/clipboard/clipboard.min.js": {
+      "checksum": "15f52a1ee547f2bdd46e56747332ca2d"
+    },
+    "_site/site_libs/quarto-html/anchor.min.js": {
+      "checksum": "91bcf6cd1fd88fec3f109811e5fc3546"
+    },
+    "_site/site_libs/quarto-html/popper.min.js": {
+      "checksum": "3a4a291ccf3f1ea0f82b641542fd3827"
+    },
+    "_site/site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css": {
+      "checksum": "63b5708e65d6cd79cd7618c58d0c21e7"
+    },
+    "_site/site_libs/quarto-html/quarto.js": {
+      "checksum": "9bda8df81e66194b1ab694f468d9d599"
+    },
+    "_site/site_libs/quarto-html/scrollable-regions/scrollable-regions.js": {
+      "checksum": "63e1b4fb86651777d6ca88c29f7c1180"
+    },
+    "_site/site_libs/quarto-html/tabsets/tabsets.js": {
+      "checksum": "e8d6a8862b33ccc461f8fd532e05b365"
+    },
+    "_site/site_libs/quarto-html/tippy.css": {
+      "checksum": "ebd6f8ce46a677e1a4f5f8a8317109a9"
+    },
+    "_site/site_libs/quarto-html/tippy.umd.min.js": {
+      "checksum": "d828775275749701b48bd9d958814111"
+    },
+    "_site/site_libs/quarto-nav/headroom.min.js": {
+      "checksum": "ace0360e576db9b6e7df48ac68ddbbf4"
+    },
+    "_site/site_libs/quarto-nav/quarto-nav.js": {
+      "checksum": "7a5e071ef61780ababf038b90a7ce7cd"
+    },
+    "_site/site_libs/quarto-search/autocomplete.umd.js": {
+      "checksum": "b514204f2ef1ca7a8e2ad4579d263504"
+    },
+    "_site/site_libs/quarto-search/fuse.min.js": {
+      "checksum": "de7d60e4a6881074275feca14b84a49d"
+    },
+    "_site/site_libs/quarto-search/quarto-search.js": {
+      "checksum": "9c992af743ca88c8c5f650cf312c4e61"
+    },
+    "index.qmd": {
+      "checksum": "bebf870d0b54f760c6691e39bd421e7c"
+    },
     "PresentaciónPRuebasNormalidad_cache/html/__packages": {
       "checksum": "7de6e250acaed0eb9c0e7104d7b50d83"
     },
@@ -2316,11 +2496,20 @@
     "PresentaciónPRuebasNormalidad_files/figure-html/unnamed-chunk-2-1.png": {
       "checksum": "f7388957ea07281f7dea01599dcfb77f"
     },
-    "PresentaciónPRuebasNormalidad.html": {
-      "checksum": "7e49b7665f49087d290f8cd86be79300"
-    },
     "PresentaciónPRuebasNormalidad.qmd": {
       "checksum": "2f704bd27a4d3e7afbb85cebd0980be1"
+    },
+    "pruebas_normalidad_cache/html/__packages": {
+      "checksum": "7de6e250acaed0eb9c0e7104d7b50d83"
+    },
+    "pruebas_normalidad_cache/html/unnamed-chunk-14_720e2af93659511ba24f4ad4ed43ed28.RData": {
+      "checksum": "8640dfe18ce807df266d2e316e73fe5d"
+    },
+    "pruebas_normalidad_cache/html/unnamed-chunk-14_720e2af93659511ba24f4ad4ed43ed28.rdb": {
+      "checksum": "60851339f6208a2d4a022e26b4c51bb9"
+    },
+    "pruebas_normalidad_cache/html/unnamed-chunk-14_720e2af93659511ba24f4ad4ed43ed28.rdx": {
+      "checksum": "4957a4561db5927d4b9ae98b1ee4966c"
     },
     "pruebas_normalidad_cache/revealjs/__packages": {
       "checksum": "074f54f9da61024e8596f2a27b0b42b2"
@@ -2342,6 +2531,15 @@
     },
     "pruebas_normalidad_cache/revealjs/unnamed-chunk-15_47ea831daafb48f42b96d62f6adf952d.rdx": {
       "checksum": "4957a4561db5927d4b9ae98b1ee4966c"
+    },
+    "pruebas_normalidad_files/figure-html/unnamed-chunk-1-1.png": {
+      "checksum": "683a06fa4a4739b05fe8a1c4f8e4995b"
+    },
+    "pruebas_normalidad_files/figure-html/unnamed-chunk-15-1.png": {
+      "checksum": "1477184f050da48ec7bcf680dce5f07a"
+    },
+    "pruebas_normalidad_files/figure-html/unnamed-chunk-2-1.png": {
+      "checksum": "f7388957ea07281f7dea01599dcfb77f"
     },
     "pruebas_normalidad_files/figure-revealjs/unnamed-chunk-1-1.png": {
       "checksum": "1c24feacc8a1b35cd19f4be20d176188"
@@ -2568,92 +2766,14 @@
     "pruebas_normalidad_files/libs/revealjs/plugin/zoom/zoom.js": {
       "checksum": "9c28a4d1f1502771665328f6abb091c0"
     },
-    "pruebas_normalidad.html": {
-      "checksum": "99ccfdf8a977f1f10799eb1b7c1119f7"
-    },
     "pruebas_normalidad.qmd": {
       "checksum": "b4b4f24307f024478873f5b26f3f8219"
     },
     "PruebasUnaYDosMedVar.R": {
       "checksum": "3a1f1839fbbb546495f7f34b1c9d3757"
     },
-    "PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-11-1.png": {
-      "checksum": "1750b160d62541f3f6c353f3ca0db525"
-    },
-    "PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-12-1.png": {
-      "checksum": "6123bd075f8a524c1e013b2365c90a37"
-    },
-    "PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-2-1.png": {
-      "checksum": "df4a80359309f61e56d0d761ad6dc79a"
-    },
-    "PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-2-2.png": {
-      "checksum": "c287641cf34cbd5c57ef97186e873ddf"
-    },
-    "PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-3-1.png": {
-      "checksum": "30c2a9bc2898e7badaa58c944caf8dbc"
-    },
-    "PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-4-1.png": {
-      "checksum": "e3f88f0e0e31581407c926bf41edadff"
-    },
-    "PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-5-1.png": {
-      "checksum": "3a8889296e6fcdfb53dcfe0e97fb3957"
-    },
-    "PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-5-2.png": {
-      "checksum": "3e028b85d1ee46e65923c184b5bc6e0c"
-    },
-    "PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-5-3.png": {
-      "checksum": "d735d9ad30cffa727b1a4ec0d03163d3"
-    },
-    "PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-5-4.png": {
-      "checksum": "695c0f3096e29f15d93986d51f6c9729"
-    },
-    "PruebHipUnaYDosMedias_var_files/figure-html/unnamed-chunk-9-1.png": {
-      "checksum": "c6ebbf07ddb554efc088622ba3e5633d"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/bootstrap/bootstrap-db7494e0ae1303a57534186161929f86.min.css": {
-      "checksum": "db7494e0ae1303a57534186161929f86"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/bootstrap/bootstrap-icons.css": {
-      "checksum": "886da841d7421705f715f600c5ff11bb"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/bootstrap/bootstrap-icons.woff": {
-      "checksum": "efe54401ef52214fd3b701e23ff88c5f"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/bootstrap/bootstrap.min.js": {
-      "checksum": "e2b09c06f0e714b6144a6788a28e3950"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/clipboard/clipboard.min.js": {
-      "checksum": "15f52a1ee547f2bdd46e56747332ca2d"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/quarto-html/anchor.min.js": {
-      "checksum": "91bcf6cd1fd88fec3f109811e5fc3546"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/quarto-html/popper.min.js": {
-      "checksum": "3a4a291ccf3f1ea0f82b641542fd3827"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css": {
-      "checksum": "63b5708e65d6cd79cd7618c58d0c21e7"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/quarto-html/quarto.js": {
-      "checksum": "9bda8df81e66194b1ab694f468d9d599"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/quarto-html/scrollable-regions/scrollable-regions.js": {
-      "checksum": "63e1b4fb86651777d6ca88c29f7c1180"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/quarto-html/tabsets/tabsets.js": {
-      "checksum": "e8d6a8862b33ccc461f8fd532e05b365"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/quarto-html/tippy.css": {
-      "checksum": "ebd6f8ce46a677e1a4f5f8a8317109a9"
-    },
-    "PruebHipUnaYDosMedias_var_files/libs/quarto-html/tippy.umd.min.js": {
-      "checksum": "d828775275749701b48bd9d958814111"
-    },
-    "PruebHipUnaYDosMedias_var.html": {
-      "checksum": "8bc61532ea4c735fe44d66c04433b0e8"
-    },
     "PruebHipUnaYDosMedias_var.qmd": {
-      "checksum": "739b2f33a9f55962d66eede518629331"
+      "checksum": "4d1d0606a06a000f9ce29d3577a4adc1"
     },
     "TAD.xlsx": {
       "checksum": "684121b37d2345198c95ad1279e75a81"
