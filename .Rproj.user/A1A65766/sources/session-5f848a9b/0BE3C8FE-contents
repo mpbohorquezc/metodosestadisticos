@@ -29,13 +29,13 @@ alpha <- 0.05
 
 # Introducción
 
-Muchos procedimientos clásicos (pruebas $t$, ANOVA, regresión lineal, análisis discriminante, MANOVA, intervalos de predicción, geoestadística gaussiana) suponen que los datos —o los residuales— provienen de una distribución normal. La prueba de **Shapiro-Wilk** (Shapiro y Wilk, 1965) es una de las pruebas de normalidad con mejor potencia frente a una gran variedad de alternativas, y por eso es la referencia habitual.
+Muchos procedimientos clásicos como las pruebas de hipótesis e intervalos de confianza, para una y dos varianzas y para una y dos medias, o el análisis de varianza, regresión lineal con variable respuesta Gaussiana, análisis discriminante, suponen que los datos —o los residuales— provienen de una distribución normal. La prueba de **Shapiro-Wilk** (Shapiro y Wilk, 1965) es una de las pruebas de normalidad con mejor potencia frente a una gran variedad de alternativas, y además ha sido extendida al caso multivariada, por eso es una referencia habitual.
 
 Este documento presenta:
 
-1. La construcción teórica del estadístico $W$ univariado, su interpretación, la aproximación de Royston para los coeficientes y para la distribución nula, y una implementación "a mano" que se compara con `shapiro.test()`.
+1. La construcción teórica del estadístico $W$ univariado, su interpretación, la aproximación de Royston para los coeficientes y para la distribución nula, y una implementación "manual" que se compara con `shapiro.test()`.
 2. Estudios de simulación del tamaño y la potencia de la prueba.
-3. Dos extensiones multivariadas basadas en $W$: el estadístico $H$ de **Royston** (1983, 1992) y el estadístico $W^*$ de **Villaseñor-Alva y González-Estrada** (2009), con implementación propia, diagnósticos gráficos y simulaciones.
+3. Dos extensiones multivariadas basadas en el estadístico univariado $W$: el estadístico $H$ de **Royston** (1983, 1992) y el estadístico $W^*$ de **Villaseñor-Alva y González-Estrada** (2009), con implementación propia, diagnósticos gráficos y simulaciones.
 
 # Prueba de Shapiro-Wilk univariada
 
