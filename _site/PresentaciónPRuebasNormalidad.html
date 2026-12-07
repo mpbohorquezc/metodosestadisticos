@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es">
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="quarto-1.11.9" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+
+<meta name="author" content="Martha Bohorquez" />
+
+<title>Pruebas Estadísticas de Normalidad – Métodos estadísticos</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<!-- htmldependencies:E3FAD763 -->
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  
+  <script>
+    (function () {
+      var script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src  = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js";
+      document.getElementsByTagName("head")[0].appendChild(script);
+    })();
+  </script>
+
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Sitio web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="/index.html">
+    <span class="navbar-title">Métodos estadísticos</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse"
+  aria-controls="navbarCollapse" aria-expanded="false" aria-label="Navegación de palanca"
+  onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="/index.html"> 
+<span class="menu-text">Inicio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="/Exploratoria.html"> 
+<span class="menu-text">Estadística exploratoria. Medidas numéricas y gráficos, univariado y multivariada.</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="/PresentaciónPRuebasNormalidad.html"> 
+<span class="menu-text">Pruebas de normalidad univariadas. Herramientas exploratorias y pruebas de hipótesis</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="/PruebHipUnaYDosMedias_var.html"> 
+<span class="menu-text">Pruebas de hipótesis para una y dos medias (varianzas)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="/prueba_shapiro_wilk.html"> 
+<span class="menu-text">Pruebas de normalidad de Sahpiro Wilk tanto para el caso univariado como para el caso multivariado</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Buscar"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <div id="quarto-toc-target"></div>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Pruebas Estadísticas de Normalidad</h1>
+<p class="subtitle lead">Fundamentos Teóricos, Simulación de Datos e Implementación en R</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor/a</div>
+    <div class="quarto-title-meta-contents">
+             <p>Martha Bohorquez </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Fecha de publicación</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">7 de diciembre de 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">Contenido</h2>
+   
+  <ul>
+  <li><a href="#introducción-y-planteamiento-general" id="toc-introducción-y-planteamiento-general"><span class="header-section-number">1</span> Introducción y Planteamiento General</a></li>
+  <li><a href="#fundamentos-teóricos-de-las-pruebas" id="toc-fundamentos-teóricos-de-las-pruebas"><span class="header-section-number">2</span> Fundamentos Teóricos de las Pruebas</a>
+  <ul>
+  <li><a href="#prueba-de-shapiro-wilk-1965" id="toc-prueba-de-shapiro-wilk-1965"><span class="header-section-number">2.1</span> Prueba de Shapiro-Wilk (1965)</a></li>
+  <li><a href="#prueba-de-lilliefors-1967" id="toc-prueba-de-lilliefors-1967"><span class="header-section-number">2.2</span> Prueba de Lilliefors (1967)</a></li>
+  <li><a href="#prueba-de-anderson-darling-1954" id="toc-prueba-de-anderson-darling-1954"><span class="header-section-number">2.3</span> Prueba de Anderson-Darling (1954)</a></li>
+  <li><a href="#prueba-de-jarque-bera-1980" id="toc-prueba-de-jarque-bera-1980"><span class="header-section-number">2.4</span> Prueba de Jarque-Bera (1980)</a></li>
+  <li><a href="#prueba-de-asimetría-de-dagostino-1970" id="toc-prueba-de-asimetría-de-dagostino-1970"><span class="header-section-number">2.5</span> Prueba de Asimetría de D’Agostino (1970)</a></li>
+  <li><a href="#prueba-de-curtosis-de-anscombe-glynn-1983" id="toc-prueba-de-curtosis-de-anscombe-glynn-1983"><span class="header-section-number">2.6</span> Prueba de Curtosis de Anscombe-Glynn (1983)</a></li>
+  </ul></li>
+  <li><a href="#síntesis-comparativa" id="toc-síntesis-comparativa"><span class="header-section-number">3</span> Síntesis Comparativa</a></li>
+  <li><a href="#ejemplo-práctico-con-datos-simulados-en-r" id="toc-ejemplo-práctico-con-datos-simulados-en-r"><span class="header-section-number">4</span> Ejemplo Práctico con Datos Simulados en R</a>
+  <ul>
+  <li><a href="#generación-de-los-datos" id="toc-generación-de-los-datos"><span class="header-section-number">4.1</span> Generación de los Datos</a></li>
+  </ul></li>
+  <li><a href="#shapiro-wilk" id="toc-shapiro-wilk"><span class="header-section-number">5</span> Shapiro-Wilk</a></li>
+  <li><a href="#lilliefors" id="toc-lilliefors"><span class="header-section-number">6</span> Lilliefors</a></li>
+  <li><a href="#anderson-darling" id="toc-anderson-darling"><span class="header-section-number">7</span> Anderson-Darling</a></li>
+  <li><a href="#jarque-bera" id="toc-jarque-bera"><span class="header-section-number">8</span> Jarque-Bera</a></li>
+  <li><a href="#dagostino-asimetría" id="toc-dagostino-asimetría"><span class="header-section-number">9</span> D’Agostino (asimetría)</a></li>
+  <li><a href="#anscombe-glynn-curtosis" id="toc-anscombe-glynn-curtosis"><span class="header-section-number">10</span> Anscombe-Glynn (curtosis)</a></li>
+  <li><a href="#función-para-aplicar-todas-las-pruebas" id="toc-función-para-aplicar-todas-las-pruebas"><span class="header-section-number">11</span> Función para aplicar todas las pruebas</a></li>
+  <li><a href="#resultados-datos-normales" id="toc-resultados-datos-normales"><span class="header-section-number">12</span> Resultados: datos normales</a></li>
+  <li><a href="#resultados-datos-asimétricos" id="toc-resultados-datos-asimétricos"><span class="header-section-number">13</span> Resultados: datos asimétricos</a></li>
+  <li><a href="#resultados-colas-pesadas" id="toc-resultados-colas-pesadas"><span class="header-section-number">14</span> Resultados: colas pesadas</a></li>
+  <li><a href="#resultados-uniforme" id="toc-resultados-uniforme"><span class="header-section-number">15</span> Resultados: uniforme</a></li>
+  <li><a href="#comparación-de-potencia-por-simulación" id="toc-comparación-de-potencia-por-simulación"><span class="header-section-number">16</span> Comparación de potencia por simulación</a></li>
+  <li><a href="#recomendaciones-prácticas" id="toc-recomendaciones-prácticas"><span class="header-section-number">17</span> Recomendaciones prácticas</a></li>
+  <li><a href="#resumen" id="toc-resumen"><span class="header-section-number">18</span> Resumen</a></li>
+  </ul>
+</nav>
+<section id="introducción-y-planteamiento-general" class="level2" data-number="1">
+<h2 data-number="1"><span class="header-section-number">1</span> Introducción y Planteamiento General</h2>
+<p>Muchos procedimientos (prueba de hipótesis e intervalos de confianza para medias y varianzas, regresión lineal, análisis de varianza) suponen normalidad de los datos o de los residuos. Para muestras grandes el teorema central del límite permite llevar a cabo inferencia sobre la media, pero no sobre las varianzas. Para la inferencia sobre las varianzas es indispensable el supuesto de normalidad sobre la variable en estudio. La evaluación de este supuesto combina valores de <strong>algunos estadísticos descriptivos</strong>, <strong>gráficos</strong> y <strong>pruebas de hipótesis</strong>.</p>
+<p><strong>De manera conceptual la hipótesis general es:</strong></p>
+<p><span class="math inline">\(H_0\)</span>: la muestra proviene de una distribución normal<br />
+<span class="math inline">\(H_1\)</span>: la muestra no proviene de una distribución normal</p>
+<p>Formalmente,</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class='callout-icon'></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Prueba de Bondad de Ajuste a la Normalidad
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Evaluar si una muestra aleatoria <span class="math inline">\(X_1, X_2, \dots, X_n\)</span> proviene de una población con distribución normal <span class="math inline">\(\mathcal{N}(\mu, \sigma^2)\)</span>.</p>
+<p><span class="math inline">\(\mu\)</span> y <span class="math inline">\(\sigma^2\)</span>, son los parámetros media y varianza. Por lo tanto, la hipótesis es compuesta, se prueba el supuesto distribucional con unos parámetros específicos.</p>
+<p><strong>Sistema de hipótesis</strong>:</p>
+<ul>
+<li><span class="math inline">\(H_0\)</span>: Los datos siguen una distribución normal, <span class="math inline">\(F(x) = \Phi\left(\frac{x-\mu}{\sigma}\right)\)</span>.</li>
+<li><span class="math inline">\(H_1\)</span>: Los datos no siguen una distribución normal, <span class="math inline">\(F(x) \neq \Phi\left(\frac{x-\mu}{\sigma}\right)\)</span>.</li>
+</ul>
+</div>
+</div>
+<p>Las seis pruebas abordadas en este documento se clasifican según su enfoque metodológico:</p>
+<ol type="1">
+<li><strong>Basadas en correlación y regresión:</strong> Prueba de Shapiro-Wilk.</li>
+<li><strong>Basadas en la función de distribución empírica (EDF):</strong> Pruebas de Lilliefors y Anderson-Darling.</li>
+<li><strong>Basadas en momentos muestrales (asimetría y curtosis):</strong> Pruebas de Jarque-Bera, D’Agostino y Anscombe-Glynn.</li>
+</ol>
+<hr />
+</section>
+<section id="fundamentos-teóricos-de-las-pruebas" class="level2" data-number="2">
+<h2 data-number="2"><span class="header-section-number">2</span> Fundamentos Teóricos de las Pruebas</h2>
+<section id="prueba-de-shapiro-wilk-1965" class="level3" data-number="2.1">
+<h3 data-number="2.1"><span class="header-section-number">2.1</span> Prueba de Shapiro-Wilk (1965)</h3>
+<p>Compara los estadísticos de orden muestrales <span class="math inline">\(X_{(1)} \le X_{(2)} \le \dots \le X_{(n)}\)</span> con los valores esperados de los estadísticos de orden de una distribución normal estándar. Esto es, compara los datos ordenados con los valores esperados de una normal (correlación al cuadrado). <span class="math inline">\(W\)</span> cercano a 1 apoya normalidad. Es la prueba más potente en general para <span class="math inline">\(n &lt; 5000\)</span>.</p>
+<p><span class="math display">\[
+W = \frac{\left(\sum_{i=1}^{n} a_i X_{(i)}\right)^2}{\sum_{i=1}^{n} (X_i - \bar{X})^2}
+\]</span></p>
+<p>donde <span class="math inline">\(a = (a_1, \dots, a_n) = \frac{m^\top V^{-1}}{\sqrt{m^\top V^{-1} V^{-1} m}}\)</span>, siendo <span class="math inline">\(m\)</span> el vector de medias y <span class="math inline">\(V\)</span> la matriz de covarianzas de los estadísticos de orden normales.</p>
+<ul>
+<li><strong>Criterio de decisión:</strong> <span class="math inline">\(W \in (0, 1]\)</span>. Valores cercanos a <span class="math inline">\(1\)</span> indican ajuste a la normalidad; valores pequeños conducen al rechazo de <span class="math inline">\(H_0\)</span>.</li>
+<li><strong>Propiedades:</strong> Posee la mayor potencia estadística general en muestras pequeñas y moderadas (<span class="math inline">\(3 \le n \le 5000\)</span>), aunque es sensible a la presencia de empates en los datos.</li>
+</ul>
+</section>
+<section id="prueba-de-lilliefors-1967" class="level3" data-number="2.2">
+<h3 data-number="2.2"><span class="header-section-number">2.2</span> Prueba de Lilliefors (1967)</h3>
+<p>Se suele presentar como una adaptación de la prueba de Kolmogorov-Smirnov diseñada para los casos en que la media <span class="math inline">\(\mu\)</span> y la varianza <span class="math inline">\(\sigma^2\)</span> poblacionales son desconocidas y deben estimarse mediante <span class="math inline">\(\bar{X}\)</span> y <span class="math inline">\(S^2\)</span>. Sin embargo, usualmente para todas las pruebas es necesario estimar a partir de la muestra estos parámetros, haciendo que las pruebas pierdan potencia. El estadístico de prueba es la máxima distancia entre la función de distribución empírica y la distribución normal ajustada, es decir, propuesta en la hipotesis nula.</p>
+<p><span class="math display">\[
+D = \sup_{x} \left| F_n(x) - \Phi\left(\frac{x - \bar{X}}{S}\right) \right|
+\]</span></p>
+<p>donde <span class="math inline">\(F_n(x) = \frac{1}{n}\sum_{i=1}^{n} \mathbb{I}(X_i \le x)\)</span> es la función de distribución empírica y <span class="math inline">\(\Phi\)</span> es la función de distribución acumulada normal estándar.</p>
+<ul>
+<li><strong>Criterio de decisión:</strong> Se rechaza <span class="math inline">\(H_0\)</span> si <span class="math inline">\(D\)</span> supera el valor crítico tabulado mediante simulación de Monte Carlo (los valores críticos de Kolmogorov-Smirnov estándar resultan demasiado conservadores).</li>
+<li><strong>Propiedades:</strong> Presenta mayor sensibilidad a las desviaciones en el centro de la distribución que en los extremos (colas).</li>
+</ul>
+</section>
+<section id="prueba-de-anderson-darling-1954" class="level3" data-number="2.3">
+<h3 data-number="2.3"><span class="header-section-number">2.3</span> Prueba de Anderson-Darling (1954)</h3>
+<p>Es una prueba cuadrática basada en la función de distribución empírica (EDF) que asigna mayor ponderación a las discrepancias ocurridas en las colas de la distribución. Compara la distribución empírica con la normal, pero <strong>da más peso a las colas</strong>. Valores grandes del estadístico <span class="math inline">\(A^2\)</span> indican que la muestra se aleja del supuesto de normalidad. Esta prueba es muy buena para detectar colas pesadas.</p>
+<p><span class="math display">\[
+A^2 = -n - \frac{1}{n} \sum_{i=1}^{n} (2i - 1) \left[ \ln \Phi(Z_{(i)}) + \ln\left(1 - \Phi(Z_{(n+1-i)})\right) \right]
+\]</span></p>
+<p>donde <span class="math inline">\(Z_{(i)} = \frac{X_{(i)} - \bar{X}}{S}\)</span> son los estadísticos de orden estandarizados. Para muestras finitas se aplica la corrección <span class="math inline">\(A^{*2} = A^2 \left(1 + \frac{0.75}{n} + \frac{2.25}{n^2}\right)\)</span>.</p>
+<ul>
+<li><strong>Propiedades:</strong> Supera en potencia a la prueba de Lilliefors cuando la falta de normalidad se manifiesta mediante colas pesadas o ligeras.</li>
+</ul>
+</section>
+<section id="prueba-de-jarque-bera-1980" class="level3" data-number="2.4">
+<h3 data-number="2.4"><span class="header-section-number">2.4</span> Prueba de Jarque-Bera (1980)</h3>
+<p>Prueba asintótica conjunta que evalúa si el coeficiente de asimetría (<span class="math inline">\(S\)</span>) y el coeficiente de curtosis (<span class="math inline">\(K\)</span>) muestrales coinciden con los valores teóricos de una distribución normal (<span class="math inline">\(S = 0\)</span> y <span class="math inline">\(K = 3\)</span>). Útil con muestras grandes; con <span class="math inline">\(n\)</span> pequeño la aproximación <span class="math inline">\(\chi^2\)</span> es pobre.</p>
+<p><span class="math display">\[
+JB = \frac{n}{6} \left( S^2 + \frac{(K - 3)^2}{4} \right)
+\]</span></p>
+<p>donde:</p>
+<p><span class="math display">\[
+S = \frac{\frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^3}{\left(\frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^2\right)^{3/2}}, \qquad K = \frac{\frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^4}{\left(\frac{1}{n}\sum_{i=1}^n (X_i - \bar{X})^2\right)^2}
+\]</span></p>
+<ul>
+<li><strong>Distribución bajo <span class="math inline">\(H_0\)</span>:</strong> Asintóticamente <span class="math inline">\(JB \xrightarrow{d} \chi^2_{(2)}\)</span>.</li>
+<li><strong>Propiedades:</strong> Ampliamente utilizada en econometría y series de tiempo; requiere tamaños muestrales grandes (<span class="math inline">\(n &gt; 50\)</span>) para que la aproximación <span class="math inline">\(\chi^2\)</span> sea precisa.</li>
+</ul>
+</section>
+<section id="prueba-de-asimetría-de-dagostino-1970" class="level3" data-number="2.5">
+<h3 data-number="2.5"><span class="header-section-number">2.5</span> Prueba de Asimetría de D’Agostino (1970)</h3>
+<ul>
+<li><span class="math inline">\(H_0\)</span>: asimetría = 0 (simetría).</li>
+<li>Un rechazo indica que la no normalidad viene del <strong>sesgo</strong>. Evalúa de manera aislada si la distribución presenta sesgo significativo (<span class="math inline">\(H_0: \sqrt{\beta_1} = 0\)</span>) transformando la asimetría muestral <span class="math inline">\(\sqrt{b_1}\)</span> en una variable normal estándar.</li>
+</ul>
+<p><span class="math display">\[
+Z(\sqrt{b_1}) = \delta \ln \left( \frac{Y}{\alpha} + \sqrt{\left(\frac{Y}{\alpha}\right)^2 + 1} \right)
+\]</span></p>
+<p>donde <span class="math inline">\(Y = \sqrt{b_1} \sqrt{\frac{(n+1)(n+3)}{6(n-2)}}\)</span> y <span class="math inline">\(\delta, \alpha\)</span> son parámetros analíticos que dependen de <span class="math inline">\(n\)</span>.</p>
+<ul>
+<li><strong>Distribución bajo <span class="math inline">\(H_0\)</span>:</strong> <span class="math inline">\(Z(\sqrt{b_1}) \sim \mathcal{N}(0, 1)\)</span>, válida incluso en muestras moderadas (<span class="math inline">\(n \ge 8\)</span>).</li>
+<li><strong>Propiedades:</strong> Permite diagnosticar si el rechazo de normalidad se debe específicamente a asimetría (cola derecha o izquierda).</li>
+</ul>
+</section>
+<section id="prueba-de-curtosis-de-anscombe-glynn-1983" class="level3" data-number="2.6">
+<h3 data-number="2.6"><span class="header-section-number">2.6</span> Prueba de Curtosis de Anscombe-Glynn (1983)</h3>
+<ul>
+<li><span class="math inline">\(H_0\)</span>: curtosis = 3 (la de la normal).</li>
+<li>Un rechazo indica colas más pesadas o más ligeras que las de la normal.</li>
+</ul>
+<p>Evalúa de manera aislada si la curtosis poblacional corresponde a la mesocurtosis normal (<span class="math inline">\(H_0: \beta_2 = 3\)</span>), detectando distribuciones leptocúrticas (colas pesadas) o platicúrticas (colas ligeras).</p>
+<p>Se calcula la curtosis muestral <span class="math inline">\(b_2 = \frac{m_4}{m_2^2}\)</span>, se estandariza mediante su media <span class="math inline">\(E(b_2) = \frac{3(n-1)}{n+1}\)</span> y varianza <span class="math inline">\(\text{Var}(b_2)\)</span>, y se aplica la transformación de Wilson-Hilferty:</p>
+<p><span class="math display">\[
+Z(b_2) = \frac{\left(1 - \frac{2}{9A}\right) - \left(\frac{1 - 2/A}{1 + x\sqrt{2/(A-4)}}\right)^{1/3}}{\sqrt{2/(9A)}}
+\]</span></p>
+<ul>
+<li><strong>Distribución bajo <span class="math inline">\(H_0\)</span>:</strong> <span class="math inline">\(Z(b_2) \sim \mathcal{N}(0, 1)\)</span> para <span class="math inline">\(n \ge 20\)</span>.</li>
+<li><strong>Nota:</strong> La combinación <span class="math inline">\(K^2 = Z(\sqrt{b_1})^2 + Z(b_2)^2 \sim \chi^2_{(2)}\)</span> conforma la conocida prueba ómnibus de D’Agostino-Pearson.</li>
+</ul>
+<hr />
+</section>
+</section>
+<section id="síntesis-comparativa" class="level2" data-number="3">
+<h2 data-number="3"><span class="header-section-number">3</span> Síntesis Comparativa</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Prueba</th>
+<th style="text-align: left;">Enfoque</th>
+<th style="text-align: left;">Estadístico</th>
+<th style="text-align: left;">Fortaleza Principal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Shapiro-Wilk</strong></td>
+<td style="text-align: left;">Regresión / Orden</td>
+<td style="text-align: left;"><span class="math inline">\(W \in (0,1]\)</span></td>
+<td style="text-align: left;">Máxima potencia general (<span class="math inline">\(n \le 5000\)</span>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Lilliefors</strong></td>
+<td style="text-align: left;">EDF (Supremo)</td>
+<td style="text-align: left;"><span class="math inline">\(D\)</span></td>
+<td style="text-align: left;">Sensible al centro de la distribución</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Anderson-Darling</strong></td>
+<td style="text-align: left;">EDF (Ponderada)</td>
+<td style="text-align: left;"><span class="math inline">\(A^2\)</span></td>
+<td style="text-align: left;">Alta sensibilidad en las colas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Jarque-Bera</strong></td>
+<td style="text-align: left;">Momentos (<span class="math inline">\(S\)</span> y <span class="math inline">\(K\)</span>)</td>
+<td style="text-align: left;"><span class="math inline">\(JB \sim \chi^2_2\)</span></td>
+<td style="text-align: left;">Estándar en series y muestras grandes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>D’Agostino</strong></td>
+<td style="text-align: left;">Tercer momento</td>
+<td style="text-align: left;"><span class="math inline">\(Z(\sqrt{b_1}) \sim \mathcal{N}(0,1)\)</span></td>
+<td style="text-align: left;">Detecta exclusivamente asimetría</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Anscombe-Glynn</strong></td>
+<td style="text-align: left;">Cuarto momento</td>
+<td style="text-align: left;"><span class="math inline">\(Z(b_2) \sim \mathcal{N}(0,1)\)</span></td>
+<td style="text-align: left;">Detecta exceso o defecto de curtosis</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</section>
+<section id="ejemplo-práctico-con-datos-simulados-en-r" class="level2" data-number="4">
+<h2 data-number="4"><span class="header-section-number">4</span> Ejemplo Práctico con Datos Simulados en R</h2>
+<p>Para ilustrar el comportamiento y la sensibilidad de cada prueba, se simula de cuatro distintos escenarios distribucionales: Normal, Exponencial que es un caso particular de la distribución Gamma, t-student y uniforme para ilustrar el desempeño de las pruebas.</p>
+<section id="generación-de-los-datos" class="level3" data-number="4.1">
+<h3 data-number="4.1"><span class="header-section-number">4.1</span> Generación de los Datos</h3>
+<div class="cell">
+<div class="sourceCode" id="cb1"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(moments)   <span class="co"># jarque.test, agostino.test, anscombe.test</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(nortest)   <span class="co"># lillie.test, ad.test</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">100</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">normal      =</span> <span class="fu">rnorm</span>(n, <span class="at">mean =</span> <span class="dv">100</span>, <span class="at">sd =</span> <span class="dv">15</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">sesgada     =</span> <span class="fu">rexp</span>(n, <span class="at">rate =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">15</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">colas_pesadas =</span> <span class="fu">rt</span>(n, <span class="at">df =</span> <span class="dv">3</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">uniforme    =</span> <span class="fu">runif</span>(n, <span class="dv">60</span>, <span class="dv">140</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4.5</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>datos_l <span class="ot">&lt;-</span> datos <span class="sc">|&gt;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(<span class="fu">everything</span>(), <span class="at">names_to =</span> <span class="st">&quot;escenario&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;x&quot;</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Normal ajustada: misma media y desviación estándar de cada escenario</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>curva_normal <span class="ot">&lt;-</span> datos_l <span class="sc">|&gt;</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(escenario) <span class="sc">|&gt;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">reframe</span>(<span class="at">xs   =</span> <span class="fu">seq</span>(<span class="fu">min</span>(x), <span class="fu">max</span>(x), <span class="at">length.out =</span> <span class="dv">200</span>),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>          <span class="at">dens =</span> <span class="fu">dnorm</span>(xs, <span class="at">mean =</span> <span class="fu">mean</span>(x), <span class="at">sd =</span> <span class="fu">sd</span>(x)))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(datos_l, <span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)), <span class="at">bins =</span> <span class="dv">15</span>,</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>                 <span class="at">fill =</span> <span class="st">&quot;lightblue&quot;</span>, <span class="at">color =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_density</span>(<span class="fu">aes</span>(<span class="at">color =</span> <span class="st">&quot;Densidad estimada&quot;</span>), <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> curva_normal,</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(<span class="at">x =</span> xs, <span class="at">y =</span> dens, <span class="at">color =</span> <span class="st">&quot;Normal ajustada&quot;</span>),</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>            <span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>) <span class="sc">+</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;Densidad estimada&quot;</span> <span class="ot">=</span> <span class="st">&quot;blue&quot;</span>,</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>                                <span class="st">&quot;Normal ajustada&quot;</span>   <span class="ot">=</span> <span class="st">&quot;red&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> escenario, <span class="at">scales =</span> <span class="st">&quot;free&quot;</span>) <span class="sc">+</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;x&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Densidad&quot;</span>, <span class="at">color =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>)</span></code></pre></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img src="PresentaciónPRuebasNormalidad_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid" width="672" /></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode" id="cb2"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>datos <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(<span class="fu">everything</span>(), <span class="at">names_to =</span> <span class="st">&quot;escenario&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;x&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">sample =</span> x)) <span class="sc">+</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>() <span class="sc">+</span> <span class="fu">stat_qq_line</span>(<span class="at">color =</span> <span class="st">&quot;red&quot;</span>) <span class="sc">+</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> escenario, <span class="at">scales =</span> <span class="st">&quot;free&quot;</span>) <span class="sc">+</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img src="PresentaciónPRuebasNormalidad_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid" width="672" /></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Los puntos deben seguir la línea. Curvas en forma de J indican asimetría; colas que se separan indican colas pesadas.</p>
+</section>
+</section>
+<section id="shapiro-wilk" class="level2" data-number="5">
+<h2 data-number="5"><span class="header-section-number">5</span> Shapiro-Wilk</h2>
+<div class="cell">
+<div class="sourceCode" id="cb3"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(datos<span class="sc">$</span>normal)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  datos$normal
+W = 0.99259, p-value = 0.8623</code></pre>
+</div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(datos<span class="sc">$</span>sesgada)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  datos$sesgada
+W = 0.85788, p-value = 2.345e-08</code></pre>
+</div>
+</div>
+</section>
+<section id="lilliefors" class="level2" data-number="6">
+<h2 data-number="6"><span class="header-section-number">6</span> Lilliefors</h2>
+<div class="cell">
+<div class="sourceCode" id="cb7"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lillie.test</span>(datos<span class="sc">$</span>normal)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Lilliefors (Kolmogorov-Smirnov) normality test
+
+data:  datos$normal
+D = 0.048212, p-value = 0.8216</code></pre>
+</div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lillie.test</span>(datos<span class="sc">$</span>colas_pesadas)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Lilliefors (Kolmogorov-Smirnov) normality test
+
+data:  datos$colas_pesadas
+D = 0.087577, p-value = 0.05636</code></pre>
+</div>
+</div>
+</section>
+<section id="anderson-darling" class="level2" data-number="7">
+<h2 data-number="7"><span class="header-section-number">7</span> Anderson-Darling</h2>
+<div class="cell">
+<div class="sourceCode" id="cb11"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ad.test</span>(datos<span class="sc">$</span>normal)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Anderson-Darling normality test
+
+data:  datos$normal
+A = 0.24457, p-value = 0.7562</code></pre>
+</div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ad.test</span>(datos<span class="sc">$</span>colas_pesadas)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Anderson-Darling normality test
+
+data:  datos$colas_pesadas
+A = 1.164, p-value = 0.00462</code></pre>
+</div>
+</div>
+</section>
+<section id="jarque-bera" class="level2" data-number="8">
+<h2 data-number="8"><span class="header-section-number">8</span> Jarque-Bera</h2>
+<p><span class="math display">\[JB = \frac{n}{6}\left(S^2 + \frac{(K-3)^2}{4}\right) \sim \chi^2_2\]</span></p>
+<ul>
+<li></li>
+</ul>
+<div class="cell">
+<div class="sourceCode" id="cb15"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">jarque.test</span>(datos<span class="sc">$</span>normal)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Jarque-Bera Normality Test
+
+data:  datos$normal
+JB = 0.29508, p-value = 0.8628
+alternative hypothesis: greater</code></pre>
+</div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">jarque.test</span>(datos<span class="sc">$</span>sesgada)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Jarque-Bera Normality Test
+
+data:  datos$sesgada
+JB = 31.144, p-value = 1.727e-07
+alternative hypothesis: greater</code></pre>
+</div>
+</div>
+</section>
+<section id="dagostino-asimetría" class="level2" data-number="9">
+<h2 data-number="9"><span class="header-section-number">9</span> D’Agostino (asimetría)</h2>
+<div class="cell">
+<div class="sourceCode" id="cb19"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">agostino.test</span>(datos<span class="sc">$</span>normal)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    D&#39;Agostino skewness test
+
+data:  datos$normal
+skew = 0.10171, z = 0.44102, p-value = 0.6592
+alternative hypothesis: data have a skewness</code></pre>
+</div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">agostino.test</span>(datos<span class="sc">$</span>sesgada)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    D&#39;Agostino skewness test
+
+data:  datos$sesgada
+skew = 1.2639, z = 4.4698, p-value = 7.828e-06
+alternative hypothesis: data have a skewness</code></pre>
+</div>
+</div>
+</section>
+<section id="anscombe-glynn-curtosis" class="level2" data-number="10">
+<h2 data-number="10"><span class="header-section-number">10</span> Anscombe-Glynn (curtosis)</h2>
+<div class="cell">
+<div class="sourceCode" id="cb23"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anscombe.test</span>(datos<span class="sc">$</span>normal)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Anscombe-Glynn kurtosis test
+
+data:  datos$normal
+kurt = 2.828406, z = -0.086727, p-value = 0.9309
+alternative hypothesis: kurtosis is not equal to 3</code></pre>
+</div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anscombe.test</span>(datos<span class="sc">$</span>colas_pesadas)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Anscombe-Glynn kurtosis test
+
+data:  datos$colas_pesadas
+kurt = 4.9669, z = 2.8156, p-value = 0.004869
+alternative hypothesis: kurtosis is not equal to 3</code></pre>
+</div>
+</div>
+</section>
+<section id="función-para-aplicar-todas-las-pruebas" class="level2" data-number="11">
+<h2 data-number="11"><span class="header-section-number">11</span> Función para aplicar todas las pruebas</h2>
+<div class="cell">
+<div class="sourceCode" id="cb27"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>pruebas_normalidad <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  pr <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">shapiro.test</span>(x), <span class="fu">lillie.test</span>(x), <span class="fu">ad.test</span>(x),</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>             <span class="fu">jarque.test</span>(x), <span class="fu">agostino.test</span>(x), <span class="fu">anscombe.test</span>(x))</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">Prueba =</span> <span class="fu">c</span>(<span class="st">&quot;Shapiro-Wilk&quot;</span>, <span class="st">&quot;Lilliefors&quot;</span>, <span class="st">&quot;Anderson-Darling&quot;</span>,</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>               <span class="st">&quot;Jarque-Bera&quot;</span>, <span class="st">&quot;D&#39;Agostino (asimetría)&quot;</span>,</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>               <span class="st">&quot;Anscombe-Glynn (curtosis)&quot;</span>),</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">H0 =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="st">&quot;Normalidad&quot;</span>, <span class="dv">4</span>), <span class="st">&quot;Asimetría = 0&quot;</span>, <span class="st">&quot;Curtosis = 3&quot;</span>),</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">Estadistico =</span> <span class="fu">sapply</span>(pr, <span class="cf">function</span>(p) <span class="fu">unname</span>(p<span class="sc">$</span>statistic[<span class="dv">1</span>])),</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_valor =</span> <span class="fu">sapply</span>(pr, <span class="cf">function</span>(p) p<span class="sc">$</span>p.value)</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">4</span>)))</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+</section>
+<section id="resultados-datos-normales" class="level2" data-number="12">
+<h2 data-number="12"><span class="header-section-number">12</span> Resultados: datos normales</h2>
+<div class="cell">
+<div class="sourceCode" id="cb28"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pruebas_normalidad</span>(datos<span class="sc">$</span>normal)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                     Prueba            H0 Estadistico p_valor
+1              Shapiro-Wilk    Normalidad      0.9926  0.8623
+2                Lilliefors    Normalidad      0.0482  0.8216
+3          Anderson-Darling    Normalidad      0.2446  0.7562
+4               Jarque-Bera    Normalidad      0.2951  0.8628
+5    D&#39;Agostino (asimetría) Asimetría = 0      0.1017  0.6592
+6 Anscombe-Glynn (curtosis)  Curtosis = 3      2.8284  0.9309</code></pre>
+</div>
+</div>
+<p>Con datos realmente normales se espera no rechazar <span class="math inline">\(H_0\)</span> (p &gt; 0.05), aunque con <span class="math inline">\(\alpha = 0.05\)</span> una de cada 20 pruebas rechazará por azar.</p>
+</section>
+<section id="resultados-datos-asimétricos" class="level2" data-number="13">
+<h2 data-number="13"><span class="header-section-number">13</span> Resultados: datos asimétricos</h2>
+<div class="cell">
+<div class="sourceCode" id="cb30"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pruebas_normalidad</span>(datos<span class="sc">$</span>sesgada)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                     Prueba            H0 Estadistico p_valor
+1              Shapiro-Wilk    Normalidad      0.8579  0.0000
+2                Lilliefors    Normalidad      0.1629  0.0000
+3          Anderson-Darling    Normalidad      4.7160  0.0000
+4               Jarque-Bera    Normalidad     31.1437  0.0000
+5    D&#39;Agostino (asimetría) Asimetría = 0      1.2639  0.0000
+6 Anscombe-Glynn (curtosis)  Curtosis = 3      4.0415  0.0504</code></pre>
+</div>
+</div>
+<p>Debe rechazar en D’Agostino (sesgo) y en las pruebas globales.</p>
+</section>
+<section id="resultados-colas-pesadas" class="level2" data-number="14">
+<h2 data-number="14"><span class="header-section-number">14</span> Resultados: colas pesadas</h2>
+<div class="cell">
+<div class="sourceCode" id="cb32"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pruebas_normalidad</span>(datos<span class="sc">$</span>colas_pesadas)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                     Prueba            H0 Estadistico p_valor
+1              Shapiro-Wilk    Normalidad      0.9595  0.0037
+2                Lilliefors    Normalidad      0.0876  0.0564
+3          Anderson-Darling    Normalidad      1.1640  0.0046
+4               Jarque-Bera    Normalidad     18.5836  0.0001
+5    D&#39;Agostino (asimetría) Asimetría = 0     -0.3845  0.1043
+6 Anscombe-Glynn (curtosis)  Curtosis = 3      4.9669  0.0049</code></pre>
+</div>
+</div>
+<p>Debe rechazar sobre todo en Anscombe-Glynn (curtosis) y Anderson-Darling.</p>
+</section>
+<section id="resultados-uniforme" class="level2" data-number="15">
+<h2 data-number="15"><span class="header-section-number">15</span> Resultados: uniforme</h2>
+<div class="cell">
+<div class="sourceCode" id="cb34"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pruebas_normalidad</span>(datos<span class="sc">$</span>uniforme)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                     Prueba            H0 Estadistico p_valor
+1              Shapiro-Wilk    Normalidad      0.9151  0.0000
+2                Lilliefors    Normalidad      0.1156  0.0022
+3          Anderson-Darling    Normalidad      2.5747  0.0000
+4               Jarque-Bera    Normalidad      8.7113  0.0128
+5    D&#39;Agostino (asimetría) Asimetría = 0     -0.1482  0.5215
+6 Anscombe-Glynn (curtosis)  Curtosis = 3      1.5848  0.0000</code></pre>
+</div>
+</div>
+<p>Simétrica, pero con colas ligeras: D’Agostino no rechaza y Anscombe-Glynn sí.</p>
+</section>
+<section id="comparación-de-potencia-por-simulación" class="level2" data-number="16">
+<h2 data-number="16"><span class="header-section-number">16</span> Comparación de potencia por simulación</h2>
+<p>Proporción de rechazos con <span class="math inline">\(\alpha = 0.05\)</span>, <span class="math inline">\(n = 50\)</span>, 500 réplicas:</p>
+<div class="cell">
+<div class="sourceCode" id="cb36"><pre class="sourceCode r cell-code"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>tasa_rechazo <span class="ot">&lt;-</span> <span class="cf">function</span>(gen, <span class="at">n =</span> <span class="dv">50</span>, <span class="at">B =</span> <span class="dv">500</span>) {</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  fs <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Shapiro =</span> shapiro.test, <span class="at">Lilliefors =</span> lillie.test,</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">Anderson =</span> ad.test, <span class="at">JarqueBera =</span> jarque.test,</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">Agostino =</span> agostino.test, <span class="at">Anscombe =</span> anscombe.test)</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>  rech <span class="ot">&lt;-</span> <span class="fu">replicate</span>(B, {</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>    x <span class="ot">&lt;-</span> <span class="fu">gen</span>(n)</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sapply</span>(fs, <span class="cf">function</span>(f) <span class="fu">f</span>(x)<span class="sc">$</span>p.value <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowMeans</span>(rech)</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">Normal      =</span> <span class="fu">tasa_rechazo</span>(<span class="cf">function</span>(n) <span class="fu">rnorm</span>(n)),</span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">Exponencial =</span> <span class="fu">tasa_rechazo</span>(<span class="cf">function</span>(n) <span class="fu">rexp</span>(n)),</span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">t3          =</span> <span class="fu">tasa_rechazo</span>(<span class="cf">function</span>(n) <span class="fu">rt</span>(n, <span class="dv">3</span>)),</span>
+<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Uniforme    =</span> <span class="fu">tasa_rechazo</span>(<span class="cf">function</span>(n) <span class="fu">runif</span>(n))</span>
+<span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb36-19"><a href="#cb36-19" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(res, <span class="dv">3</span>)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Shapiro Lilliefors Anderson JarqueBera Agostino Anscombe
+Normal        0.050      0.062    0.058      0.040    0.038    0.054
+Exponencial   0.998      0.952    0.992      0.958    0.986    0.664
+t3            0.606      0.450    0.568      0.636    0.464    0.626
+Uniforme      0.720      0.248    0.580      0.000    0.002    0.878</code></pre>
+</div>
+</div>
+</section>
+<section id="recomendaciones-prácticas" class="level2" data-number="17">
+<h2 data-number="17"><span class="header-section-number">17</span> Recomendaciones prácticas</h2>
+<ol type="1">
+<li>Empezar con medidas numéricas y gráficos (histograma, densidad y Q-Q), luego aplica pruebas.</li>
+<li>Con <span class="math inline">\(n\)</span> grande, las pruebas rechazan porque las desviaciones son muy pequeñas; con <span class="math inline">\(n\)</span> pequeño, casi nunca rechazan. De ahí la importancia de la parte exploratoria y de visualización previa.</li>
+<li>Si el objetivo es el modelo de regresión los supuestos se evalúan sobre los residuales. Por lo tanto, evaluar la normalidad <strong>por grupo o en los residuos del modelo seleccionado</strong>.</li>
+<li>Si se rechaza y es necesaria la normalidad para un procedimiento posterior, se puede transformar la variable por ejemplo con las funciones logaritmo, raíz cuadrada o tangente hiperbólica, o de forma mas general usando la transformación Box-Cox.</li>
+</ol>
+</section>
+<section id="resumen" class="level2" data-number="18">
+<h2 data-number="18"><span class="header-section-number">18</span> Resumen</h2>
+<ul>
+<li>Seis pruebas, tres enfoques: distribución empírica (Lilliefors, Anderson-Darling), regresión sobre cuantiles (Shapiro-Wilk) y momentos (Jarque-Bera, D’Agostino, Anscombe-Glynn).</li>
+<li>Ninguna es universalmente mejor: la potencia depende de la forma de la desviación.</li>
+<li>Las pruebas de forma explican <strong>por qué</strong> se rechaza la normalidad.</li>
+</ul>
+<div id="quarto-navigation-envelope" class="hidden">
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1zaWRlYmFyLXRpdGxl">Métodos estadísticos</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXItdGl0bGU=">Métodos estadísticos</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6SW5pY2lv">Inicio</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L2luZGV4Lmh0bWw=">/index.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6RXN0YWTDrXN0aWNhIGV4cGxvcmF0b3JpYS4gTWVkaWRhcyBudW3DqXJpY2FzIHkgZ3LDoWZpY29zLCB1bml2YXJpYWRvIHkgbXVsdGl2YXJpYWRhLg==">Estadística exploratoria. Medidas numéricas y gráficos, univariado y multivariada.</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L0V4cGxvcmF0b3JpYS5odG1s">/Exploratoria.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6UHJ1ZWJhcyBkZSBub3JtYWxpZGFkIHVuaXZhcmlhZGFzLiBIZXJyYW1pZW50YXMgZXhwbG9yYXRvcmlhcyB5IHBydWViYXMgZGUgaGlww7N0ZXNpcw==">Pruebas de normalidad univariadas. Herramientas exploratorias y pruebas de hipótesis</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L1ByZXNlbnRhY2nDs25QUnVlYmFzTm9ybWFsaWRhZC5odG1s">/PresentaciónPRuebasNormalidad.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6UHJ1ZWJhcyBkZSBoaXDDs3Rlc2lzIHBhcmEgdW5hIHkgZG9zIG1lZGlhcyAodmFyaWFuemFzKQ==">Pruebas de hipótesis para una y dos medias (varianzas)</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L1BydWViSGlwVW5hWURvc01lZGlhc192YXIuaHRtbA==">/PruebHipUnaYDosMedias_var.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6UHJ1ZWJhcyBkZSBub3JtYWxpZGFkIGRlIFNhaHBpcm8gV2lsayB0YW50byBwYXJhIGVsIGNhc28gdW5pdmFyaWFkbyBjb21vIHBhcmEgZWwgY2FzbyBtdWx0aXZhcmlhZG8=">Pruebas de normalidad de Sahpiro Wilk tanto para el caso univariado como para el caso multivariado</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L3BydWViYV9zaGFwaXJvX3dpbGsuaHRtbA==">/prueba_shapiro_wilk.html</span></p>
+</div>
+<div id="quarto-meta-markdown" class="hidden">
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLW1ldGF0aXRsZQ==">Pruebas Estadísticas de Normalidad – Métodos estadísticos</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLXR3aXR0ZXJjYXJkdGl0bGU=">Pruebas Estadísticas de Normalidad – Métodos estadísticos</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLW9nY2FyZHRpdGxl">Pruebas Estadísticas de Normalidad – Métodos estadísticos</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLW1ldGFzaXRlbmFtZQ==">Métodos estadísticos</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLW9nc2l0ZW5hbWU=">Métodos estadísticos</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLXR3aXR0ZXJjYXJkZGVzYw==">Fundamentos Teóricos, Simulación de Datos e Implementación en R</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLW9nY2FyZGRkZXNj">Fundamentos Teóricos, Simulación de Datos e Implementación en R</span></p>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id = "quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
+  </script>
+</div> <!-- /content -->
+
+</body>
+
+</html>

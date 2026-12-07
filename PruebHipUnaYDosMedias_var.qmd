@@ -1,0 +1,193 @@
+---
+title: "Pruebas de hipótesis para una y dos medias (varianzas)"
+execute:
+  echo: true
+  warning: false
+---
+
+## Lectura y revisión de datos.
+
+Leer los datos cuando están en formato .xlsx, revisar que se está leyendo bien, viendo el encabezado de la tabla y un resumen descriptivo. El estrato se ha leído como numérica, entonces se convierte a factor. Además se ponen nombres mas cortos a las variables.
+
+```{r}
+library(readxl)
+library(ggplot2)
+library(moments)
+library(nortest)
+library(dplyr)
+library(EnvStats)
+library(Hmisc)    # mean_cl_normal
+
+tad <- read_excel("TAD.xlsx")
+head(tad)
+summary(tad)
+tad$ES <- as.factor(tad$ES)
+colnames(tad) <- c("Edad","Colesterol","IMC","TAD","GEN","ESTRATO")
+tad$GEN <- as.factor(tad$GEN)
+```
+
+## Diagramas de caja por género y por estrato
+
+Permite comparar los quartiles, la simetría, la variabilidad según el rango intercuartílico que determinan la longitud de la caja, entre grupos.
+
+```{r}
+boxplot(Colesterol ~ GEN, data = tad,col=heat.colors(2))
+boxplot(Colesterol ~ ESTRATO, data = tad,col=topo.colors(6))
+```
+
+## Varianzas por género
+
+```{r}
+tad |>
+  group_by(GEN) |>
+  summarise(varianza = var(Colesterol, na.rm = TRUE),
+            desv_est = sd(Colesterol, na.rm = TRUE),
+            n = n())
+```
+
+## Gráfico de medias por género
+
+Se grafican simultáneamente los intervalos de confianza para la media del colesterol por género.
+
+```{r}
+ggplot(tad, aes(x = GEN, y = Colesterol, color = GEN)) +
+  stat_summary(fun = mean, geom = "point", size = 3) +
+  stat_summary(fun.data = mean_cl_normal, geom = "errorbar", width = 0.2) +
+  labs(title = "Medias de colesterol por género con IC 95%",
+       x = "Género", y = "Colesterol") +
+  theme_minimal()
+```
+
+## Gráfico de medias por estrato
+
+Se grafican simultáneamente los intervalos de confianza para la media del colesterol por estrato.
+
+```{r}
+ggplot(tad, aes(x = ESTRATO, y = Colesterol, color = ESTRATO)) +
+  stat_summary(fun = mean, geom = "point", size = 3) +
+  stat_summary(fun.data = mean_cl_normal, geom = "errorbar", width = 0.2) +
+  labs(title = "Medias de colesterol por estrato con IC 95%",
+       x = "Estrato", y = "Colesterol") +
+  theme_minimal()
+```
+
+## Prueba de varianzas por género
+
+Comparación de las varianzas del colesterol entre hombres y mujeres.
+
+```{r}
+var.test(Colesterol ~ GEN, data = tad, alternative = "two.sided")
+```
+
+## Prueba de medias por género
+
+```{r}
+t.test(Colesterol ~ GEN, data = tad)
+t.test(Colesterol ~ GEN, data = tad, mu = 2, var.equal = FALSE, alternative = "less")
+```
+
+## Estadísticos descriptivos
+
+```{r}
+col <- tad$Colesterol
+descriptivas <- data.frame(
+  n         = length(col),
+  media     = mean(col),
+  mediana   = median(col),
+  desv_est  = sd(col),
+  varianza  = var(col),
+  CV_pct    = sd(col) / mean(col) * 100,
+  minimo    = min(col),
+  Q1        = quantile(col, 0.25),
+  Q3        = quantile(col, 0.75),
+  maximo    = max(col),
+  asimetria = moments::skewness(col),
+  curtosis  = moments::kurtosis(col)   # normal = 3
+)
+round(descriptivas, 3)
+
+# Por género
+tad |>
+  group_by(GEN) |>
+  summarise(n = n(), media = mean(Colesterol), mediana = median(Colesterol),
+            varianza = var(Colesterol), desv_est = sd(Colesterol),
+            asimetria = moments::skewness(Colesterol),
+            curtosis = moments::kurtosis(Colesterol))
+```
+
+## Evaluación preliminar del supuesto de normalidad
+
+Las pruebas anteriores, especialmente las de las varianzas son válidas solo si se puede asumir distribución normal para la variable Colesterol. En caso contrario, no se puede asegurar nada acerca de la confianza de los intervalos o de las pruebas de hipótesis ya que se desconoce por completo la distribución de probabilidad tanto de la variable como de los estadísticos de prueba asociados.
+
+```{r}
+hist(tad$Colesterol, freq = FALSE, ylab = "Densidad", col = "orange",
+     ylim = c(0, 0.018), main = "Distribución de frecuencias de X", xlab = "X")
+lines(density(tad$Colesterol), col = "orange4", lwd = 4)
+curve(dnorm(x, mean = mean(tad$Colesterol), sd = sd(tad$Colesterol)),
+      60, 130, col = "midnightblue", add = TRUE, lwd = 3)
+```
+
+## Gráficos de normalidad
+
+```{r}
+ggplot(tad, aes(x = Colesterol)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 7,
+                 fill = "lightblue", color = "white") +
+  geom_density(color = "blue", linewidth = 1) +
+  stat_function(fun = dnorm,
+                args = list(mean = mean(tad$Colesterol), sd = sd(tad$Colesterol)),
+                color = "red", linewidth = 1, linetype = "dashed") +
+  labs(title = "Histograma de colesterol", x = "Colesterol", y = "Densidad") +
+  theme_minimal()
+
+ggplot(tad, aes(sample = Colesterol)) +
+  stat_qq() + stat_qq_line(color = "red") +
+  labs(title = "Gráfico Q-Q normal", x = "Cuantiles teóricos", y = "Cuantiles muestrales") +
+  theme_minimal()
+
+ggplot(tad, aes(sample = Colesterol)) +
+  stat_qq() + stat_qq_line(color = "red") +
+  facet_wrap(~ GEN) +
+  labs(title = "Q-Q normal por género") +
+  theme_minimal()
+
+boxplot(tad$Colesterol, horizontal = TRUE, col = "lightblue", main = "Colesterol")
+```
+
+## Pruebas de normalidad
+
+```{r}
+shapiro.test(tad$Colesterol)
+lillie.test(tad$Colesterol)
+ad.test(tad$Colesterol)
+jarque.test(tad$Colesterol)
+agostino.test(tad$Colesterol)
+anscombe.test(tad$Colesterol)
+```
+
+```{r}
+pruebas <- list(shapiro.test(col), lillie.test(col), ad.test(col), jarque.test(col))
+data.frame(
+  Prueba      = c("Shapiro-Wilk", "Lilliefors", "Anderson-Darling", "Jarque-Bera"),
+  Estadistico = sapply(pruebas, function(p) unname(p$statistic)),
+  p_valor     = sapply(pruebas, function(p) p$p.value)
+) |> mutate(across(where(is.numeric), ~ round(.x, 4)))
+```
+
+## Normalidad por género y por estrato
+
+```{r}
+tapply(tad$Colesterol, tad$GEN, shapiro.test)
+tapply(tad$Colesterol, tad$ESTRATO, shapiro.test)
+```
+
+```{r}
+tad |>
+  group_by(GEN) |>
+  summarise(W = shapiro.test(Colesterol)$statistic,
+            p_valor = shapiro.test(Colesterol)$p.value)
+
+modelo <- lm(Colesterol ~ GEN, data = tad)
+shapiro.test(residuals(modelo))
+qqnorm(residuals(modelo)); qqline(residuals(modelo), col = "red")
+```

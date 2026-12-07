@@ -1,0 +1,179 @@
+---
+title: "Estadística exploratoria"
+author: "Martha Bohorquez"
+editor: visual
+---
+
+## Leer la tabla de datos en formato excel
+
+```{r leer datos}
+library(readxl)
+TAD <- read_excel("TAD.xlsx", col_types = c("numeric", 
+                                        "numeric", "numeric", "numeric", "text", 
+                                          "text"))
+colnames(TAD)=c("Edad","Colesterol","IMC","TADias","GEN","EST")
+head(TAD) 
+tail(TAD)
+str(TAD)
+```
+
+## Medidas de resumen univariadas, tendencia central y su variabilidad
+
+```{r}
+media_col=mean(TAD$Colesterol)
+varianza_col=var(TAD$Colesterol)
+sd_col=sd(TAD$Colesterol)
+#calcular cve
+cve_media_col=100*sd_col/media_col
+medianaCol=median(TAD$Colesterol)
+MAD_col=mad(TAD$Colesterol)
+cve_mediana_col=100*MAD_col/medianaCol
+#min,max,cuartiles,media y median
+resumen=data.frame(Estadísticos_Descriptivos_univariados=c(mean(TAD$Colesterol),var(TAD$Colesterol),sd(TAD$Colesterol),100*sd(TAD$Colesterol)/mean(TAD$Colesterol),median(TAD$Colesterol),100*mad(TAD$Colesterol),mad(TAD$Colesterol)/median(TAD$Colesterol)))
+rownames(resumen)=c("Promedio","Varianza","Desv_estandar","cve_media","Mediana","MAD","cve_mediana")
+resumen
+summary(TAD$Colesterol)
+```
+
+```{r}
+min_TAD <- min(TAD$TADias)
+min_TAD
+max_TAD <- max(TAD$TADias)
+max_TAD
+range(TAD$TADias)
+rango_TAD=max(TAD$TADias)-min(TAD$TADias)
+cuartiles_TAD <- quantile(TAD$TADias,probs = seq(0,1,by=0.25))
+cuartiles_TAD
+#Cuartil 3 - Cuartil !
+rango_intercuartil_TAD<- IQR(TAD$TADias)
+rango_intercuartil_TAD
+Medidas_Posic=data.frame("Medidas de posición"=c(min(TAD$TADias),max(TAD$TADias),max(TAD$TADias)-min(TAD$TADias),quantile(TAD$TADias,probs = seq(0,1,by=0.25)),IQR(TAD$TADias)))
+rownames(Medidas_Posic)=c("Mínimo","Máximo","Rango","Cuartil0_min","Cuartil_1","Cuartil_2","Cuartil_3","Cuartil_4_max","IQR")
+Medidas_Posic
+```
+
+## Diagrama circular sencillo
+
+```{r}
+conteoEST=table(TAD$EST)
+pie(conteoEST,col="#D02090")
+conteoGEN=table(TAD$GEN)
+pie(conteoGEN,col="#FFC1C1")
+```
+
+## Diagrama circular 3d y diagrama de barras
+
+```{r }
+library(plotrix)
+pie3D(table(TAD$GEN), radius=0.9,main="Numero de personas de cada género",labels=c("Mujeres","Hombres"),explode=0.1,col = topo.colors(length(table(TAD$GEN))), border = "white")
+```
+
+## Diagrama de barras y diagrama circular con leyenda
+
+```{r }
+#r_color <- colors()
+#head(r_color, 50)
+barplot(table(TAD$GEN),col="thistle3")
+barplot(table(TAD$EST),col="#D02090",main="Frecuencias de la variable estrato socioeconómico")
+#vcreacion del grafico, título, leyenda
+leyenda <-c("Mujeres","Hombres")
+pie(table(TAD$GEN), main="Numero de personas de cada género", col = heat.colors(length(table(TAD$GEN))))
+legend("topright", leyenda, cex = 0.8, fill = heat.colors(length(leyenda)))
+pie(table(TAD$EST), main="Numero de personas de cada género", col = terrain.colors(length(table(TAD$EST))))
+leyenda <-c("1","2","3","4","5","6")
+legend("topright", leyenda, cex = 0.8, fill = terrain.colors(length(leyenda)))
+```
+
+##Diagrama de tallo y hojas. Histograma frecuencias absolutas sin y con título
+
+```{r }
+stem(TAD$Colesterol, scale = 1)
+hist(TAD$Colesterol,col="purple",freq=F)
+hist(TAD$Colesterol,col="#98F5FF",freq=F,main="Distribución de frecuencias de los niveles de colesterol",xlab="Colesterol",ylab="Frecuencias")
+hist(TAD$Colesterol,col="#98F5FF",freq=F,main="Distribución de frecuencias de los niveles de colesterol",xlab="Colesterol",ylab="Frecuencias",plot=F)
+```
+
+##Diagrama de caja general, por grupos y puntos superpuestos
+
+```{r }
+boxplot(TAD$Colesterol,col="green")
+boxplot(TAD$Colesterol,col="#66CDAA",ylab="Colesterol",main="Diagrama de caja de Colesterol")
+boxplot(TAD$Colesterol,col="burlywood1",ylab="Colesterol",main="Diagrama de caja de Colesterol")
+boxplot(TAD$IMC,col="#F0FFFF",ylab="Colesterol",main="Diagrama de caja de Colesterol")
+stripchart(TAD$IMC, method = "jitter", pch = 19, add = TRUE, col = "red", vertical = TRUE)
+boxplot(TAD$Colesterol~ TAD$GEN,col="#FFE4E1",ylab="Colesterol",main="Diagrama de caja de Colesterol")
+stripchart(TAD$Colesterol~ TAD$GEN, method = "jitter", pch = 19, add = TRUE, col = "#CD8162", vertical = TRUE)
+boxplot(TAD$TADias~ TAD$GEN,col="#FFE4E1",ylab="Colesterol",main="Diagrama de caja de Colesterol")
+stripchart(TAD$TADias~ TAD$EST, method = "jitter", pch = 19, add = TRUE, col = "#6A5ACD", vertical = TRUE)
+```
+
+##Tablas de contingencia, conteos, proporción, porcentajes con respecto al total, porcentajes por fila y porcentajes por columna, diagramas de barras bivariados
+
+```{r }
+TablaCruzada <- table(TAD$GEN,TAD$EST)
+TablaCruzada
+TablaCruzada_propFilas=prop.table(TablaCruzada, margin = 1)
+TablaCruzada_propColumnas=prop.table(TablaCruzada, margin = 2)
+TablaCruzada100 <- addmargins(TablaCruzada * 100)
+par(mfrow = c(1, 2))
+colores2 <- c("#A020F0", "#FFBBFF")
+barplot(TablaCruzada, col = colores2)
+par(mfrow = c(1, 2))
+barplot(TablaCruzada_propFilas, col = colores2, beside = TRUE)
+legend("topleft", legend = c("Femenino", "Masculino"), fill = colores2)
+colores6 <- c("salmon", "salmon1","salmon2","salmon3","salmon4","tan1")
+barplot(TablaCruzada_propColumnas, col = colores6, beside = TRUE)
+par(mfrow = c(1, 1))
+par(mfrow = c(1, 2))
+mosaicplot(TablaCruzada, cex = 1.1, col = colores6)
+mosaicplot(TablaCruzada_propFilas, col = colores2)
+par(mfrow = c(1, 1))
+legend("topleft", legend = c("No", "Si"), fill = colores6)
+barplot(TablaCruzada_propColumnas, col = colores6)
+```
+
+##Diagramas de dispersión generales y por grupos
+
+```{r }
+plot(TAD$Colesterol,TAD$IMC,main="Diagrama de dispersión, Colesterol Vs. Índice de masa corporal",xlab="Colesterol",ylab="Índice de masa corporal")
+plot(TAD$Colesterol,TAD$IMC,col=rainbow(length(levels(factor(TAD$GEN)))),main="Diagrama de dispersión, Colesterol Vs. Índice de masa corporal por género",xlab="Colesterol",ylab="Índice de masa corporal")
+leyenda=c("Mujeres","Hombres")
+legend("topright", leyenda, cex = 0.8, fill = rainbow(length(leyenda)))
+```
+
+##Matrices de diagramas de dispersión generales y por grupos. Diferentes gráficos en la diagonal, diagramas de caja, histogramas, densidades.
+
+```{r }
+library(car)
+scatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,diagonal=list(method="boxplot"))
+scatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,diagonal=list(method="histogram"))
+scatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,groups=TAD$GEN,by.groups=T)
+scatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,groups=TAD$EST,by.groups=T)
+```
+
+##Gráfico de violin
+
+```{r }
+plot(density(TAD$TADias))
+library(vioplot)
+vioplot(TAD$Colesterol~ TAD$GEN)
+vioplot(TAD$Colesterol~ TAD$EST,  horizontal = TRUE,col=rainbow(6))
+```
+
+##Matrices de covarianza y correlación
+
+```{r }
+MatrizCor=cor(TAD[,1:4])
+MatrizCor
+MatrizCov=cov(TAD[,1:4])
+MatrizCov
+MatrizVar=var(TAD[,1:4])
+MatrizVar
+```
+
+##Rostros de Chernoff
+
+```{r }
+library(aplpack)
+faces(TAD[1:12,1:4])
+```
