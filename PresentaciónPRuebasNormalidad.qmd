@@ -352,4 +352,3 @@ round(res, 3)
 - Ninguna es universalmente mejor: la potencia depende de la forma de la desviación.
 - Las pruebas de forma explican **por qué** se rechaza la normalidad.
 
-
