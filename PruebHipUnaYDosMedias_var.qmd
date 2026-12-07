@@ -1,11 +1,11 @@
 ---
-title: "Pruebas de hipótesis para una y dos medias, una y dos varianzas"
+title: "Pruebas de hipótesis para una y dos medias, una y dos varianzas. Supuestos."
 author: "Martha Bohorquez"
 format: html
 editor: visual
 ---
 
-## Paso 1, lectura y revisión de datos.
+## Lectura y revisión de datos.
 
 Leer los datos cuando están en formato .xlsx, revisar que se está leyendo bien, viendo el encabezado de la tabla y un resumen descriptivo. El estrato se ha leído como numérica, entonces se convierte a factor. Además se ponen nombres mas cortos a las variables.
 

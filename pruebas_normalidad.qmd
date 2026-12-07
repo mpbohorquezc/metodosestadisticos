@@ -1,0 +1,223 @@
+---
+title: "Pruebas de normalidad"
+subtitle: "Shapiro-Wilk, Lilliefors, Anderson-Darling, Jarque-Bera, D'Agostino y Anscombe-Glynn"
+lang: es
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    code-fold: false
+    code-line-numbers: false
+    fig-align: center
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+library(moments)   # jarque.test, agostino.test, anscombe.test
+library(nortest)   # lillie.test, ad.test
+library(ggplot2)
+library(dplyr)
+
+set.seed(2026)
+n <- 100
+datos <- data.frame(
+  normal      = rnorm(n, mean = 100, sd = 15),
+  sesgada     = rexp(n, rate = 1 / 15),
+  colas_pesadas = rt(n, df = 3),
+  uniforme    = runif(n, 60, 140)
+)
+
+#| fig-height: 4.5
+datos |>
+  tidyr::pivot_longer(everything(), names_to = "escenario", values_to = "x") |>
+  ggplot(aes(x)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 15,
+                 fill = "lightblue", color = "white") +
+  geom_density(color = "blue") +
+  facet_wrap(~ escenario, scales = "free") +
+  theme_minimal()
+```
+
+## Gráfico Q-Q
+
+```{r}
+#| fig-height: 4.5
+datos |>
+  tidyr::pivot_longer(everything(), names_to = "escenario", values_to = "x") |>
+  ggplot(aes(sample = x)) +
+  stat_qq() + stat_qq_line(color = "red") +
+  facet_wrap(~ escenario, scales = "free") +
+  theme_minimal()
+```
+
+Los puntos deben seguir la línea. Curvas en forma de J indican asimetría; colas que se separan indican colas pesadas.
+
+## Shapiro-Wilk
+
+
+```{r}
+shapiro.test(datos$normal)
+shapiro.test(datos$sesgada)
+```
+
+## Lilliefors
+
+
+
+```{r}
+lillie.test(datos$normal)
+lillie.test(datos$colas_pesadas)
+```
+
+## Anderson-Darling
+
+```{r}
+ad.test(datos$normal)
+ad.test(datos$colas_pesadas)
+```
+
+## Jarque-Bera
+
+$$JB = \frac{n}{6}\left(S^2 + \frac{(K-3)^2}{4}\right) \sim \chi^2_2$$
+
+-
+
+```{r}
+jarque.test(datos$normal)
+jarque.test(datos$sesgada)
+```
+
+## D'Agostino (asimetría)
+
+```{r}
+agostino.test(datos$normal)
+agostino.test(datos$sesgada)
+```
+
+## Anscombe-Glynn (curtosis)
+
+```{r}
+anscombe.test(datos$normal)
+anscombe.test(datos$colas_pesadas)
+```
+
+## Función para aplicar todas las pruebas
+
+```{r}
+pruebas_normalidad <- function(x) {
+  pr <- list(shapiro.test(x), lillie.test(x), ad.test(x),
+             jarque.test(x), agostino.test(x), anscombe.test(x))
+  data.frame(
+    Prueba = c("Shapiro-Wilk", "Lilliefors", "Anderson-Darling",
+               "Jarque-Bera", "D'Agostino (asimetría)",
+               "Anscombe-Glynn (curtosis)"),
+    H0 = c(rep("Normalidad", 4), "Asimetría = 0", "Curtosis = 3"),
+    Estadistico = sapply(pr, function(p) unname(p$statistic[1])),
+    p_valor = sapply(pr, function(p) p$p.value)
+  ) |> mutate(across(where(is.numeric), ~ round(.x, 4)))
+}
+```
+
+## Resultados: datos normales
+
+```{r}
+pruebas_normalidad(datos$normal)
+```
+
+Con datos realmente normales se espera no rechazar $H_0$ (p > 0.05), aunque con $\alpha = 0.05$ una de cada 20 pruebas rechazará por azar.
+
+## Resultados: datos asimétricos
+
+```{r}
+pruebas_normalidad(datos$sesgada)
+```
+
+Debe rechazar en D'Agostino (sesgo) y en las pruebas globales.
+
+## Resultados: colas pesadas
+
+```{r}
+pruebas_normalidad(datos$colas_pesadas)
+```
+
+Debe rechazar sobre todo en Anscombe-Glynn (curtosis) y Anderson-Darling.
+
+## Resultados: uniforme
+
+```{r}
+pruebas_normalidad(datos$uniforme)
+```
+
+Simétrica, pero con colas ligeras: D'Agostino no rechaza y Anscombe-Glynn sí.
+
+## Comparación de potencia por simulación
+
+Proporción de rechazos con $\alpha = 0.05$, $n = 50$, 500 réplicas:
+
+```{r}
+#| cache: true
+set.seed(1)
+tasa_rechazo <- function(gen, n = 50, B = 500) {
+  fs <- list(Shapiro = shapiro.test, Lilliefors = lillie.test,
+             Anderson = ad.test, JarqueBera = jarque.test,
+             Agostino = agostino.test, Anscombe = anscombe.test)
+  rech <- replicate(B, {
+    x <- gen(n)
+    sapply(fs, function(f) f(x)$p.value < 0.05)
+  })
+  rowMeans(rech)
+}
+
+res <- rbind(
+  Normal      = tasa_rechazo(function(n) rnorm(n)),
+  Exponencial = tasa_rechazo(function(n) rexp(n)),
+  t3          = tasa_rechazo(function(n) rt(n, 3)),
+  Uniforme    = tasa_rechazo(function(n) runif(n))
+)
+round(res, 3)
+```
+
+## Lectura de la simulación
+
+- **Fila normal:** las tasas deben rondar 0.05 (error tipo I controlado).
+- **Exponencial:** Shapiro-Wilk, Anderson-Darling y D'Agostino son muy potentes.
+- **$t_3$:** destacan Anscombe-Glynn, Jarque-Bera y Anderson-Darling.
+- **Uniforme:** D'Agostino casi no detecta nada (es simétrica); lo detecta la curtosis.
+- Lilliefors suele ser la menos potente.
+
+## Qué prueba usar
+
+| Situación | Recomendación |
+|---|---|
+| Uso general, $n < 5000$ | Shapiro-Wilk |
+| Interés en las colas | Anderson-Darling |
+| Entender la causa del rechazo | D'Agostino y Anscombe-Glynn |
+| Muestras grandes | Jarque-Bera, siempre junto con gráficos |
+| Comparar con otras pruebas | Lilliefors (menos potente) |
+
+## Recomendaciones prácticas
+
+1. Empieza con gráficos (histograma y Q-Q), luego aplica pruebas.
+2. Con $n$ grande, las pruebas rechazan por desviaciones sin importancia práctica; con $n$ pequeño, casi nunca rechazan.
+3. Para modelos (t, ANOVA, regresión), evalúa la normalidad **por grupo o en los residuos**, no solo de la variable global.
+4. Si se rechaza: transformar (`log`, `sqrt`, Box-Cox) o usar pruebas no paramétricas (`wilcox.test`, `kruskal.test`).
+
+## Ejemplo con residuos de un modelo
+
+```{r}
+#| fig-height: 4
+g <- factor(rep(c("A", "B"), each = 50))
+y <- c(rnorm(50, 100, 10), rnorm(50, 110, 10))
+modelo <- lm(y ~ g)
+shapiro.test(residuals(modelo))
+qqnorm(residuals(modelo)); qqline(residuals(modelo), col = "red")
+```
+
+## Resumen
+
+- Seis pruebas, tres enfoques: distribución empírica (Lilliefors, Anderson-Darling), regresión sobre cuantiles (Shapiro-Wilk) y momentos (Jarque-Bera, D'Agostino, Anscombe-Glynn).
+- Ninguna es universalmente mejor: la potencia depende de la forma de la desviación.
+- Las pruebas de forma explican **por qué** se rechaza la normalidad.
