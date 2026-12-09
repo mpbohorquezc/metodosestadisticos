@@ -1,0 +1,398 @@
+---
+title: "Regresión lineal múltiple: colesterol vs. tensión arterial diastólica"
+subtitle: "Datos TAD: dos modelos, pruebas de hipótesis, residuales, supuestos y calidad"
+lang: es
+format:
+  html:
+    toc: true
+    number-sections: true
+    code-fold: show
+    df-print: kable
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: paquetes
+# install.packages(c("car", "lmtest"))   # si no están instalados
+library(car)      # VIF, Anova tipo II, gráficos de componentes + residuales, outlierTest
+library(lmtest)   # Breusch–Pagan, Durbin–Watson, RESET
+```
+
+# Datos
+
+Variables del archivo `TAD.xlsx`:
+
+| Variable | Descripción | Tipo |
+|---|---|---|
+| Edad | años | numérica |
+| Colesterol | mg/dL | numérica |
+| IMC | kg/m² | numérica |
+| TAD | tensión arterial diastólica, mmHg | numérica |
+| Genero | f / m | categórica |
+| ES | escala 1 a 6 | numérica (ver nota) |
+
+::: {.callout-note}
+`ES` está codificada con números de 1 a 6 pero es una variable categórica, por lo tanto, hay que hacer el cambio de tipo de variable.
+:::
+
+Los datos se leen de la primera hoja de `TAD.xlsx` con el paquete `readxl`.
+
+```{r}
+#| label: lectura
+library(readxl)
+datos <- read_excel("TAD.xlsx")
+head(datos)
+summary(datos)
+datos$ES <- as.factor(datos$ES)
+colnames(datos) <- c("Edad","Colesterol","IMC","TAD","GEN","ES")
+datos$GEN <- as.factor(datos$GEN)
+str(datos)
+```
+# Exploración
+
+```{r}
+#| label: correlaciones
+num <- sapply(datos, is.numeric)
+round(cor(datos[, num]), 3)
+```
+
+```{r}
+#| label: fig-dispersion
+#| fig-cap: "Matriz de dispersión de las variables numéricas (rojo = f, azul = m)"
+#| fig-width: 8
+#| fig-height: 8
+pairs(datos[, num], col = c("tomato", "steelblue")[datos$GEN], pch = 19,
+      lower.panel = NULL)
+```
+
+```{r}
+#| label: fig-GEN
+#| fig-cap: "Colesterol y TAD según género"
+#| fig-width: 8
+#| fig-height: 4
+par(mfrow = c(1, 2))
+boxplot(Colesterol ~ GEN, data = datos, col = c("tomato", "steelblue"))
+boxplot(TAD ~ GEN, data = datos, col = c("orange", "midnightblue"))
+```
+
+# Funciones auxiliares
+
+Funciones para validación de supuestos y medidas de calidad.
+
+```{r}
+#| label: funciones
+# Pruebas de supuestos, cada una con su hipótesis nula
+pruebas_supuestos <- function(mod, alfa = 0.05) {
+  r  <- residuals(mod)
+  sw <- shapiro.test(r)
+  bp <- bptest(mod)
+  dw <- dwtest(mod)
+  rs <- resettest(mod, power = 2:3, type = "fitted")
+  out <- data.frame(
+    Supuesto = c("Normalidad de los errores",
+                 "Varianza constante",
+                 "Independencia de los errores",
+                 "Forma funcional lineal"),
+    Prueba   = c("Shapiro–Wilk", "Breusch–Pagan", "Durbin–Watson", "RESET de Ramsey"),
+    H0       = c("Los errores son normales",
+                 "La varianza de los errores es constante",
+                 "Los errores no están autocorrelacionados",
+                 "El modelo lineal está bien especificado"),
+    Estadistico = c(sw$statistic, bp$statistic, dw$statistic, rs$statistic),
+    p_valor  = c(sw$p.value, bp$p.value, dw$p.value, rs$p.value)
+  )
+  out$Decision <- ifelse(out$p_valor < alfa, "Se rechaza H0", "No se rechaza H0")
+  out$Estadistico <- round(out$Estadistico, 4)
+  out$p_valor     <- signif(out$p_valor, 4)
+  out
+}
+
+# Gráficos de residuales
+graficos_residuales <- function(mod, titulo) {
+  par(mfrow = c(2, 3), oma = c(0, 0, 2, 0))
+  plot(mod, which = 1:5)
+  hist(rstandard(mod), breaks = 15, freq = FALSE, col = "grey85",
+       main = "Histograma de residuales\nestandarizados", xlab = "Residual estandarizado")
+  curve(dnorm, add = TRUE, col = "red", lwd = 2)
+  mtext(titulo, outer = TRUE, font = 2)
+}
+
+# Observaciones atípicas o influyentes
+influyentes <- function(mod) {
+  n <- nobs(mod); p <- length(coef(mod))
+  tab <- data.frame(
+    obs     = seq_len(n),
+    res_est = round(rstudent(mod), 3),
+    leverage = round(hatvalues(mod), 3),
+    cook    = round(cooks.distance(mod), 3)
+  )
+  marcado <- abs(tab$res_est) > 2 | tab$leverage > 2 * p / n | tab$cook > 4 / n
+  tab[marcado, ]
+}
+
+# Medidas de calidad
+calidad <- function(mod, nombre) {
+  y   <- model.response(model.frame(mod))
+  e   <- residuals(mod)
+  h   <- hatvalues(mod)
+  sst <- sum((y - mean(y))^2)
+  press <- sum((e / (1 - h))^2)            # validación cruzada dejando uno fuera
+  data.frame(
+    Modelo        = nombre,
+    n             = nobs(mod),
+    Parametros    = length(coef(mod)),
+    R2            = summary(mod)$r.squared,
+    R2_ajustado   = summary(mod)$adj.r.squared,
+    R2_prediccion = 1 - press / sst,
+    sigma         = summary(mod)$sigma,
+    RMSE          = sqrt(mean(e^2)),
+    RMSE_LOOCV    = sqrt(press / nobs(mod)),
+    CV_porcentaje = 100 * sqrt(press / nobs(mod)) / mean(y),
+    AIC           = AIC(mod),
+    BIC           = BIC(mod)
+  )
+}
+```
+
+# Modelo 1: Colesterol como respuesta
+
+## Modelo completo
+
+$$
+\text{Colesterol} = \beta_0 + \beta_1\,\text{Edad} + \beta_2\,\text{IMC} + \beta_3\,\text{TAD}
++ \beta_4\,\text{Genero}_m + \beta_5\,\text{ES} + \varepsilon
+$$
+
+```{r}
+#| label: m1-completo
+m1 <- lm(Colesterol ~ Edad + IMC + TAD + GEN + ES, data = datos)
+summary(m1)
+```
+
+**Cómo leer la salida:**
+
+- **Prueba F global.** $H_0: \beta_1 = \cdots = \beta_5 = 0$ (ninguna variable explica el
+  colesterol) contra $H_1$: al menos un $\beta_j \neq 0$. Si el p-valor de la última línea es
+  menor que 0.05, el modelo en conjunto es significativo.
+- **Pruebas t individuales.** Para cada coeficiente, $H_0: \beta_j = 0$ dado que las demás
+  variables están en el modelo. Un p-valor pequeño indica que la variable aporta información
+  adicional.
+
+Pruebas F parciales (tipo II), que evalúan cada variable ajustando por las demás:
+
+```{r}
+#| label: m1-anova
+Anova(m1, type = "II")
+```
+
+Intervalos de confianza al 95 %:
+
+```{r}
+#| label: m1-ic
+round(confint(m1), 3)
+```
+
+Multicolinealidad. Un VIF mayor que 5 (o 10, según el criterio) indica un problema:
+
+```{r}
+#| label: m1-vif
+vif(m1)
+```
+
+## Selección de variables paso a paso
+
+Se parte del modelo completo y en cada paso se quita (o se vuelve a agregar) la variable que más reduce el AIC. La salida muestra cada paso.
+
+```{r}
+#| label: m1-step
+m1_final <- step(m1, direction = "both", trace = 1)
+```
+
+```{r}
+#| label: m1-final
+summary(m1_final)
+```
+
+Prueba F parcial: ¿las variables eliminadas aportaban algo?
+$H_0$: los coeficientes de las variables eliminadas son todos cero.
+
+```{r}
+#| label: m1-comparacion
+if (length(coef(m1_final)) < length(coef(m1))) {
+  anova(m1_final, m1)
+} else {
+  cat("El procedimiento conservó todas las variables.\n")
+}
+```
+
+## Residuales
+
+```{r}
+#| label: fig-m1-residuales
+#| fig-cap: "Diagnóstico de residuales del modelo final para colesterol"
+#| fig-width: 10
+#| fig-height: 7
+graficos_residuales(m1_final, "Modelo final: Colesterol")
+```
+
+Qué buscar en cada gráfico:
+
+1. **Residuales vs. ajustados:** nube sin patrón alrededor de cero. Una curva sugiere falta de
+   linealidad; un embudo, varianza no constante.
+2. **Q-Q normal:** puntos sobre la recta si los errores son normales.
+3. **Escala–localización:** línea horizontal si la varianza es constante.
+4. **Distancia de Cook:** valores grandes señalan observaciones influyentes.
+5. **Residuales vs. leverage:** puntos fuera de las líneas de Cook son influyentes.
+6. **Histograma:** forma aproximadamente normal.
+
+Linealidad de cada variable numérica (gráficos de componentes más residuales):
+
+```{r}
+#| label: fig-m1-crplots
+#| fig-cap: "Componentes más residuales, modelo final para colesterol"
+#| fig-width: 9
+#| fig-height: 5
+if (any(sapply(model.frame(m1_final)[-1], is.numeric))) crPlots(m1_final, layout = NULL)
+```
+
+## Validación de supuestos
+
+```{r}
+#| label: m1-supuestos
+pruebas_supuestos(m1_final)
+```
+
+Observaciones atípicas (residual studentizado mayor que 2 en valor absoluto), con alto
+leverage (mayor que $2p/n$) o influyentes (Cook mayor que $4/n$):
+
+```{r}
+#| label: m1-influyentes
+influyentes(m1_final)
+outlierTest(m1_final)   # H0: la observación no es atípica (p-valor con corrección de Bonferroni)
+```
+
+# Modelo 2: Tensión arterial diastólica como respuesta
+
+## Modelo completo
+
+$$
+\text{TAD} = \beta_0 + \beta_1\,\text{Edad} + \beta_2\,\text{Colesterol} + \beta_3\,\text{IMC}
++ \beta_4\,\text{Genero}_m + \beta_5\,\text{ES} + \varepsilon
+$$
+
+```{r}
+#| label: m2-completo
+m2 <- lm(TAD ~ Edad + Colesterol + IMC + GEN + ES, data = datos)
+summary(m2)
+```
+
+```{r}
+#| label: m2-anova
+Anova(m2, type = "II")
+round(confint(m2), 3)
+vif(m2)
+```
+
+## Selección de variables paso a paso
+
+```{r}
+#| label: m2-step
+m2_final <- step(m2, direction = "both", trace = 1)
+```
+
+```{r}
+#| label: m2-final
+summary(m2_final)
+
+if (length(coef(m2_final)) < length(coef(m2))) {
+  anova(m2_final, m2)
+} else {
+  cat("El procedimiento conservó todas las variables.\n")
+}
+```
+
+## Residuales
+
+```{r}
+#| label: fig-m2-residuales
+#| fig-cap: "Diagnóstico de residuales del modelo final para TAD"
+#| fig-width: 10
+#| fig-height: 7
+graficos_residuales(m2_final, "Modelo final: TAD")
+```
+
+```{r}
+#| label: fig-m2-crplots
+#| fig-cap: "Componentes más residuales, modelo final para TAD"
+#| fig-width: 9
+#| fig-height: 5
+if (any(sapply(model.frame(m2_final)[-1], is.numeric))) crPlots(m2_final, layout = NULL)
+```
+
+## Validación de supuestos
+
+```{r}
+#| label: m2-supuestos
+pruebas_supuestos(m2_final)
+```
+
+```{r}
+#| label: m2-influyentes
+influyentes(m2_final)
+outlierTest(m2_final)
+```
+
+# ¿Cuál modelo funciona mejor?
+
+```{r}
+#| label: comparacion
+comp <- rbind(calidad(m1_final, "Colesterol"), calidad(m2_final, "TAD"))
+comp[, -(1:3)] <- round(comp[, -(1:3)], 3)
+comp
+```
+
+::: {.callout-important}
+## Cómo comparar dos modelos con respuestas distintas
+
+El AIC, el BIC, la $\sigma$ y el RMSE **no sirven** para comparar estos dos modelos, porque
+están en las unidades de cada respuesta (mg/dL frente a mmHg). Para la comparación use:
+
+- **$R^2$ ajustado:** proporción de la variabilidad de la respuesta que explica el modelo,
+  penalizada por el número de parámetros.
+- **$R^2$ de predicción:** lo mismo pero calculado con validación cruzada dejando uno fuera
+  (PRESS). Mide qué tan bien predice el modelo datos que no usó para ajustarse. Si es mucho
+  menor que el $R^2$, hay sobreajuste.
+- **Coeficiente de variación del error de predicción (`CV_porcentaje`):** RMSE de validación
+  cruzada como porcentaje de la media de la respuesta. Es adimensional; menor es mejor.
+
+El AIC y el BIC sí sirven para comparar modelos **con la misma respuesta**, como el completo
+frente al reducido de cada caso.
+:::
+
+```{r}
+#| label: veredicto
+mejor <- comp$Modelo[which.max(comp$R2_prediccion)]
+cat("Modelo con mayor R² de predicción:", mejor, "\n")
+cat("Supuestos que se rechazan al 5 %:\n")
+cat("  Colesterol:", paste(subset(pruebas_supuestos(m1_final), p_valor < 0.05)$Supuesto,
+                           collapse = "; "), "\n")
+cat("  TAD:       ", paste(subset(pruebas_supuestos(m2_final), p_valor < 0.05)$Supuesto,
+                           collapse = "; "), "\n")
+```
+
+El mejor modelo es el que tiene mayor $R^2$ ajustado y de predicción, **siempre que cumpla
+los supuestos**. Si el modelo ganador incumple alguno, hay que corregirlo antes de usarlo
+(ver la sección siguiente).
+
+# Si algún supuesto falla
+
+| Problema | Posibles soluciones |
+|---|---|
+| Errores no normales | Transformar la respuesta (`log`, Box–Cox con `car::powerTransform`); con n grande, la inferencia es robusta |
+| Varianza no constante | Errores estándar robustos: `lmtest::coeftest(mod, vcov = car::hccm(mod))`; transformar la respuesta; mínimos cuadrados ponderados |
+| Falta de linealidad (RESET o crPlots) | Agregar términos cuadráticos, por ejemplo `I(Edad^2)`, o interacciones como `Edad:Genero` |
+| Observaciones influyentes | Revisar si son errores de digitación; reajustar sin ellas y comparar coeficientes |
+| VIF alto | Quitar una de las variables correlacionadas o combinarlas |
+| Autocorrelación | Solo es relevante si los datos tienen un orden (tiempo, lugar); con pacientes independientes suele no aplicar |
