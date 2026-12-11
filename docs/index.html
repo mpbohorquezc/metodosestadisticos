@@ -76,6 +76,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -184,7 +213,6 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#contenido" id="toc-contenido" class="nav-link active" data-scroll-target="#contenido">Contenido</a></li>
-  <li><a href="#requisitos" id="toc-requisitos" class="nav-link" data-scroll-target="#requisitos">Requisitos</a></li>
   </ul>
 </nav>
     </div>
@@ -225,10 +253,9 @@ ul.task-list li input[type="checkbox"] {
 <li><a href="./PresentaciónPRuebasNormalidad.html">Pruebas de normalidad univariadas</a>: herramientas exploratorias y pruebas de hipótesis.</li>
 <li><a href="./PruebHipUnaYDosMedias_var.html">Pruebas de hipótesis para una y dos medias</a>: incluye comparación de varianzas.</li>
 <li><a href="./prueba_shapiro_wilk.html">Prueba de Shapiro-Wilk</a>: caso univariado y multivariado.</li>
+<li><a href="./regresion_TAD.html">Regresión lineal múltiple</a>: ejemplo paso a paso, estimación inferencia, validación de supuestos, medidas de calidad.</li>
+<li><a href="./R2_modelos_no_lineales.html">Pseudo R2s para modelos no lineales</a>: Opciones alternativas al <span class="math inline">\(R2\)</span> cuando el <span class="math inline">\(R2\)</span> no es válido ## Requisitos</li>
 </ol>
-</section>
-<section id="requisitos" class="level2">
-<h2 class="anchored" data-anchor-id="requisitos">Requisitos</h2>
 <p>Para reproducir los ejemplos necesitas <a href="https://cran.r-project.org/">R</a> y, de preferencia, <a href="https://posit.co/download/rstudio-desktop/">RStudio</a>. Al inicio de cada capítulo se indican los paquetes que se usan.</p>
 
 

@@ -13,9 +13,9 @@ la teoría con ejemplos completos en R que se pueden reproducir.
 2. [Pruebas de normalidad univariadas](PresentaciónPRuebasNormalidad.qmd): herramientas exploratorias y pruebas de hipótesis.
 3. [Pruebas de hipótesis para una y dos medias](PruebHipUnaYDosMedias_var.qmd): incluye comparación de varianzas.
 4. [Prueba de Shapiro-Wilk](prueba_shapiro_wilk.qmd): caso univariado y multivariado.
-
+5. [Regresión lineal múltiple](regresion_TAD.qmd): ejemplo paso a paso, estimación inferencia, validación de supuestos, medidas de calidad.
+6. [Pseudo R2s para modelos no lineales](R2_modelos_no_lineales.qmd): Opciones alternativas al $R2$ cuando el $R2$ no es válido 
 ## Requisitos
 
 Para reproducir los ejemplos necesitas [R](https://cran.r-project.org/) y, de preferencia,
-[RStudio](https://posit.co/download/rstudio-desktop/). Al inicio de cada capítulo se indican
-los paquetes que se usan.
+[RStudio](https://posit.co/download/rstudio-desktop/). Al inicio de cada capítulo se indican los paquetes que se usan.
