@@ -335,146 +335,99 @@
     "text": "Resumen\n\nSeis pruebas, tres enfoques: distribución empírica (Lilliefors, Anderson-Darling), regresión sobre cuantiles (Shapiro-Wilk) y momentos (Jarque-Bera, D’Agostino, Anscombe-Glynn).\nNinguna es universalmente mejor: la potencia depende de la forma de la desviación.\nLas pruebas de forma explican por qué se rechaza la normalidad."
   },
   {
-    "objectID": "PruebHipUnaYDosMedias_var.html",
-    "href": "PruebHipUnaYDosMedias_var.html",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Métodos estadísticos",
     "section": "",
-    "text": "Leer los datos cuando están en formato .xlsx, revisar que se está leyendo bien, viendo el encabezado de la tabla y un resumen descriptivo. El estrato se ha leído como numérica, entonces se convierte a factor. Además se ponen nombres mas cortos a las variables.\n\nlibrary(readxl)\nlibrary(ggplot2)\nlibrary(moments)\nlibrary(nortest)\nlibrary(dplyr)\nlibrary(EnvStats)\nlibrary(Hmisc)    # mean_cl_normal\n\ntad &lt;- read_excel(\"TAD.xlsx\")\nhead(tad)\n\n# A tibble: 6 × 6\n   Edad Colesterol `Indice de masa corporal` Tensión arterial dia…¹ Género    ES\n  &lt;dbl&gt;      &lt;dbl&gt;                     &lt;dbl&gt;                  &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt;\n1    42        292                      31.6                     97 f          1\n2    64        235                      30.8                     90 f          3\n3    47        200                      25.6                     80 f          4\n4    56        200                      26.2                     75 m          5\n5    54        300                      32.0                    100 m          6\n6    48        215                      23.2                     67 m          5\n# ℹ abbreviated name: ¹​`Tensión arterial diastólica`\n\nsummary(tad)\n\n      Edad        Colesterol    Indice de masa corporal\n Min.   :42.0   Min.   :175.0   Min.   :19.10          \n 1st Qu.:48.0   1st Qu.:214.5   1st Qu.:22.70          \n Median :56.0   Median :231.0   Median :25.61          \n Mean   :55.4   Mean   :239.2   Mean   :26.16          \n 3rd Qu.:63.0   3rd Qu.:268.0   3rd Qu.:30.80          \n Max.   :68.0   Max.   :315.0   Max.   :34.44          \n Tensión arterial diastólica       Género          ES       \n Min.   : 65.00              Length   :203   Min.   :1.000  \n 1st Qu.: 75.00              N.unique :  2   1st Qu.:3.000  \n Median : 80.00              N.blank  :  0   Median :4.000  \n Mean   : 83.03              Min.nchar:  1   Mean   :3.744  \n 3rd Qu.: 92.50              Max.nchar:  1   3rd Qu.:5.000  \n Max.   :105.00                              Max.   :6.000  \n\ntad$ES &lt;- as.factor(tad$ES)\ncolnames(tad) &lt;- c(\"Edad\",\"Colesterol\",\"IMC\",\"TAD\",\"GEN\",\"ESTRATO\")\ntad$GEN &lt;- as.factor(tad$GEN)",
+    "text": "Estas notas reúnen el material del curso de Métodos estadísticos. Cada capítulo combina la teoría con ejemplos completos en R que se pueden reproducir.",
     "crumbs": [
-      "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
+      "Inicio"
     ]
   },
   {
-    "objectID": "PruebHipUnaYDosMedias_var.html#lectura-y-revisión-de-datos.",
-    "href": "PruebHipUnaYDosMedias_var.html#lectura-y-revisión-de-datos.",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "objectID": "index.html#contenido",
+    "href": "index.html#contenido",
+    "title": "Métodos estadísticos",
+    "section": "Contenido",
+    "text": "Contenido\n\nEstadística exploratoria: medidas numéricas y gráficos, caso univariado y multivariado.\nPruebas de normalidad univariadas: herramientas exploratorias y pruebas de hipótesis.\nPruebas de hipótesis para una y dos medias: incluye comparación de varianzas.\nPrueba de Shapiro-Wilk: caso univariado y multivariado.",
+    "crumbs": [
+      "Inicio"
+    ]
+  },
+  {
+    "objectID": "index.html#requisitos",
+    "href": "index.html#requisitos",
+    "title": "Métodos estadísticos",
+    "section": "Requisitos",
+    "text": "Requisitos\nPara reproducir los ejemplos necesitas R y, de preferencia, RStudio. Al inicio de cada capítulo se indican los paquetes que se usan.",
+    "crumbs": [
+      "Inicio"
+    ]
+  },
+  {
+    "objectID": "Exploratoria.html",
+    "href": "Exploratoria.html",
+    "title": "Estadística exploratoria",
     "section": "",
-    "text": "Leer los datos cuando están en formato .xlsx, revisar que se está leyendo bien, viendo el encabezado de la tabla y un resumen descriptivo. El estrato se ha leído como numérica, entonces se convierte a factor. Además se ponen nombres mas cortos a las variables.\n\nlibrary(readxl)\nlibrary(ggplot2)\nlibrary(moments)\nlibrary(nortest)\nlibrary(dplyr)\nlibrary(EnvStats)\nlibrary(Hmisc)    # mean_cl_normal\n\ntad &lt;- read_excel(\"TAD.xlsx\")\nhead(tad)\n\n# A tibble: 6 × 6\n   Edad Colesterol `Indice de masa corporal` Tensión arterial dia…¹ Género    ES\n  &lt;dbl&gt;      &lt;dbl&gt;                     &lt;dbl&gt;                  &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt;\n1    42        292                      31.6                     97 f          1\n2    64        235                      30.8                     90 f          3\n3    47        200                      25.6                     80 f          4\n4    56        200                      26.2                     75 m          5\n5    54        300                      32.0                    100 m          6\n6    48        215                      23.2                     67 m          5\n# ℹ abbreviated name: ¹​`Tensión arterial diastólica`\n\nsummary(tad)\n\n      Edad        Colesterol    Indice de masa corporal\n Min.   :42.0   Min.   :175.0   Min.   :19.10          \n 1st Qu.:48.0   1st Qu.:214.5   1st Qu.:22.70          \n Median :56.0   Median :231.0   Median :25.61          \n Mean   :55.4   Mean   :239.2   Mean   :26.16          \n 3rd Qu.:63.0   3rd Qu.:268.0   3rd Qu.:30.80          \n Max.   :68.0   Max.   :315.0   Max.   :34.44          \n Tensión arterial diastólica       Género          ES       \n Min.   : 65.00              Length   :203   Min.   :1.000  \n 1st Qu.: 75.00              N.unique :  2   1st Qu.:3.000  \n Median : 80.00              N.blank  :  0   Median :4.000  \n Mean   : 83.03              Min.nchar:  1   Mean   :3.744  \n 3rd Qu.: 92.50              Max.nchar:  1   3rd Qu.:5.000  \n Max.   :105.00                              Max.   :6.000  \n\ntad$ES &lt;- as.factor(tad$ES)\ncolnames(tad) &lt;- c(\"Edad\",\"Colesterol\",\"IMC\",\"TAD\",\"GEN\",\"ESTRATO\")\ntad$GEN &lt;- as.factor(tad$GEN)",
+    "text": "library(readxl)\nTAD &lt;- read_excel(\"TAD.xlsx\", col_types = c(\"numeric\", \n                                        \"numeric\", \"numeric\", \"numeric\", \"text\", \n                                          \"text\"))\ncolnames(TAD)=c(\"Edad\",\"Colesterol\",\"IMC\",\"TADias\",\"GEN\",\"EST\")\nhead(TAD) \n\n# A tibble: 6 × 6\n   Edad Colesterol   IMC TADias GEN   EST  \n  &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;\n1    42        292  31.6     97 f     1    \n2    64        235  30.8     90 f     3    \n3    47        200  25.6     80 f     4    \n4    56        200  26.2     75 m     5    \n5    54        300  32.0    100 m     6    \n6    48        215  23.2     67 m     5    \n\ntail(TAD)\n\n# A tibble: 6 × 6\n   Edad Colesterol   IMC TADias GEN   EST  \n  &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;\n1    57        216  21.2     65 f     4    \n2    52        254  27.0     70 m     3    \n3    67        243  23.9     85 m     3    \n4    49        239  22.0     75 f     2    \n5    42        292  31.6     97 f     1    \n6    64        235  30.8     90 f     3    \n\nstr(TAD)\n\ntibble [203 × 6] (S3: tbl_df/tbl/data.frame)\n $ Edad      : num [1:203] 42 64 47 56 54 48 57 52 67 46 ...\n $ Colesterol: num [1:203] 292 235 200 200 300 215 216 254 310 237 ...\n $ IMC       : num [1:203] 31.6 30.8 25.6 26.2 32 ...\n $ TADias    : num [1:203] 97 90 80 75 100 67 65 70 105 70 ...\n $ GEN       : chr [1:203] \"f\" \"f\" \"f\" \"m\" ...\n $ EST       : chr [1:203] \"1\" \"3\" \"4\" \"5\" ...",
     "crumbs": [
       "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
+      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
     ]
   },
   {
-    "objectID": "PruebHipUnaYDosMedias_var.html#diagramas-de-caja-por-género-y-por-estrato",
-    "href": "PruebHipUnaYDosMedias_var.html#diagramas-de-caja-por-género-y-por-estrato",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
-    "section": "Diagramas de caja por género y por estrato",
-    "text": "Diagramas de caja por género y por estrato\nPermite comparar los quartiles, la simetría, la variabilidad según el rango intercuartílico que determinan la longitud de la caja, entre grupos.\n\nboxplot(Colesterol ~ GEN, data = tad,col=heat.colors(2))\n\n\n\n\n\n\n\nboxplot(Colesterol ~ ESTRATO, data = tad,col=topo.colors(6))",
+    "objectID": "Exploratoria.html#leer-la-tabla-de-datos-en-formato-excel",
+    "href": "Exploratoria.html#leer-la-tabla-de-datos-en-formato-excel",
+    "title": "Estadística exploratoria",
+    "section": "",
+    "text": "library(readxl)\nTAD &lt;- read_excel(\"TAD.xlsx\", col_types = c(\"numeric\", \n                                        \"numeric\", \"numeric\", \"numeric\", \"text\", \n                                          \"text\"))\ncolnames(TAD)=c(\"Edad\",\"Colesterol\",\"IMC\",\"TADias\",\"GEN\",\"EST\")\nhead(TAD) \n\n# A tibble: 6 × 6\n   Edad Colesterol   IMC TADias GEN   EST  \n  &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;\n1    42        292  31.6     97 f     1    \n2    64        235  30.8     90 f     3    \n3    47        200  25.6     80 f     4    \n4    56        200  26.2     75 m     5    \n5    54        300  32.0    100 m     6    \n6    48        215  23.2     67 m     5    \n\ntail(TAD)\n\n# A tibble: 6 × 6\n   Edad Colesterol   IMC TADias GEN   EST  \n  &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;\n1    57        216  21.2     65 f     4    \n2    52        254  27.0     70 m     3    \n3    67        243  23.9     85 m     3    \n4    49        239  22.0     75 f     2    \n5    42        292  31.6     97 f     1    \n6    64        235  30.8     90 f     3    \n\nstr(TAD)\n\ntibble [203 × 6] (S3: tbl_df/tbl/data.frame)\n $ Edad      : num [1:203] 42 64 47 56 54 48 57 52 67 46 ...\n $ Colesterol: num [1:203] 292 235 200 200 300 215 216 254 310 237 ...\n $ IMC       : num [1:203] 31.6 30.8 25.6 26.2 32 ...\n $ TADias    : num [1:203] 97 90 80 75 100 67 65 70 105 70 ...\n $ GEN       : chr [1:203] \"f\" \"f\" \"f\" \"m\" ...\n $ EST       : chr [1:203] \"1\" \"3\" \"4\" \"5\" ...",
     "crumbs": [
       "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
+      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
     ]
   },
   {
-    "objectID": "PruebHipUnaYDosMedias_var.html#varianzas-por-género",
-    "href": "PruebHipUnaYDosMedias_var.html#varianzas-por-género",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
-    "section": "Varianzas por género",
-    "text": "Varianzas por género\n\ntad |&gt;\n  group_by(GEN) |&gt;\n  summarise(varianza = var(Colesterol, na.rm = TRUE),\n            desv_est = sd(Colesterol, na.rm = TRUE),\n            n = n())\n\n# A tibble: 2 × 4\n  GEN   varianza desv_est     n\n  &lt;fct&gt;    &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;\n1 f        1248.     35.3   115\n2 m        1312.     36.2    88",
+    "objectID": "Exploratoria.html#medidas-de-resumen-univariadas-tendencia-central-y-su-variabilidad",
+    "href": "Exploratoria.html#medidas-de-resumen-univariadas-tendencia-central-y-su-variabilidad",
+    "title": "Estadística exploratoria",
+    "section": "Medidas de resumen univariadas, tendencia central y su variabilidad",
+    "text": "Medidas de resumen univariadas, tendencia central y su variabilidad\n\nmedia_col=mean(TAD$Colesterol)\nvarianza_col=var(TAD$Colesterol)\nsd_col=sd(TAD$Colesterol)\n#calcular cve\ncve_media_col=100*sd_col/media_col\nmedianaCol=median(TAD$Colesterol)\nMAD_col=mad(TAD$Colesterol)\ncve_mediana_col=100*MAD_col/medianaCol\n#min,max,cuartiles,media y median\nresumen=data.frame(Estadísticos_Descriptivos_univariados=c(mean(TAD$Colesterol),var(TAD$Colesterol),sd(TAD$Colesterol),100*sd(TAD$Colesterol)/mean(TAD$Colesterol),median(TAD$Colesterol),100*mad(TAD$Colesterol),mad(TAD$Colesterol)/median(TAD$Colesterol)))\nrownames(resumen)=c(\"Promedio\",\"Varianza\",\"Desv_estandar\",\"cve_media\",\"Mediana\",\"MAD\",\"cve_mediana\")\nresumen\n\n              Estadísticos_Descriptivos_univariados\nPromedio                                239.2413793\nVarianza                               1270.9166951\nDesv_estandar                            35.6499186\ncve_media                                14.9012343\nMediana                                 231.0000000\nMAD                                    3409.9800000\ncve_mediana                               0.1476182\n\nsummary(TAD$Colesterol)\n\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n  175.0   214.5   231.0   239.2   268.0   315.0 \n\n\n\nmin_TAD &lt;- min(TAD$TADias)\nmin_TAD\n\n[1] 65\n\nmax_TAD &lt;- max(TAD$TADias)\nmax_TAD\n\n[1] 105\n\nrange(TAD$TADias)\n\n[1]  65 105\n\nrango_TAD=max(TAD$TADias)-min(TAD$TADias)\ncuartiles_TAD &lt;- quantile(TAD$TADias,probs = seq(0,1,by=0.25))\ncuartiles_TAD\n\n   0%   25%   50%   75%  100% \n 65.0  75.0  80.0  92.5 105.0 \n\n#Cuartil 3 - Cuartil !\nrango_intercuartil_TAD&lt;- IQR(TAD$TADias)\nrango_intercuartil_TAD\n\n[1] 17.5\n\nMedidas_Posic=data.frame(\"Medidas de posición\"=c(min(TAD$TADias),max(TAD$TADias),max(TAD$TADias)-min(TAD$TADias),quantile(TAD$TADias,probs = seq(0,1,by=0.25)),IQR(TAD$TADias)))\nrownames(Medidas_Posic)=c(\"Mínimo\",\"Máximo\",\"Rango\",\"Cuartil0_min\",\"Cuartil_1\",\"Cuartil_2\",\"Cuartil_3\",\"Cuartil_4_max\",\"IQR\")\nMedidas_Posic\n\n              Medidas.de.posición\nMínimo                       65.0\nMáximo                      105.0\nRango                        40.0\nCuartil0_min                 65.0\nCuartil_1                    75.0\nCuartil_2                    80.0\nCuartil_3                    92.5\nCuartil_4_max               105.0\nIQR                          17.5",
     "crumbs": [
       "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
+      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
     ]
   },
   {
-    "objectID": "PruebHipUnaYDosMedias_var.html#gráfico-de-medias-por-género",
-    "href": "PruebHipUnaYDosMedias_var.html#gráfico-de-medias-por-género",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
-    "section": "Gráfico de medias por género",
-    "text": "Gráfico de medias por género\nSe grafican simultáneamente los intervalos de confianza para la media del colesterol por género.\n\nggplot(tad, aes(x = GEN, y = Colesterol, color = GEN)) +\n  stat_summary(fun = mean, geom = \"point\", size = 3) +\n  stat_summary(fun.data = mean_cl_normal, geom = \"errorbar\", width = 0.2) +\n  labs(title = \"Medias de colesterol por género con IC 95%\",\n       x = \"Género\", y = \"Colesterol\") +\n  theme_minimal()",
+    "objectID": "Exploratoria.html#diagrama-circular-sencillo",
+    "href": "Exploratoria.html#diagrama-circular-sencillo",
+    "title": "Estadística exploratoria",
+    "section": "Diagrama circular sencillo",
+    "text": "Diagrama circular sencillo\n\nconteoEST=table(TAD$EST)\npie(conteoEST,col=\"#D02090\")\n\n\n\n\n\n\n\nconteoGEN=table(TAD$GEN)\npie(conteoGEN,col=\"#FFC1C1\")",
     "crumbs": [
       "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
+      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
     ]
   },
   {
-    "objectID": "PruebHipUnaYDosMedias_var.html#gráfico-de-medias-por-estrato",
-    "href": "PruebHipUnaYDosMedias_var.html#gráfico-de-medias-por-estrato",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
-    "section": "Gráfico de medias por estrato",
-    "text": "Gráfico de medias por estrato\nSe grafican simultáneamente los intervalos de confianza para la media del colesterol por estrato.\n\nggplot(tad, aes(x = ESTRATO, y = Colesterol, color = ESTRATO)) +\n  stat_summary(fun = mean, geom = \"point\", size = 3) +\n  stat_summary(fun.data = mean_cl_normal, geom = \"errorbar\", width = 0.2) +\n  labs(title = \"Medias de colesterol por estrato con IC 95%\",\n       x = \"Estrato\", y = \"Colesterol\") +\n  theme_minimal()",
+    "objectID": "Exploratoria.html#diagrama-circular-3d-y-diagrama-de-barras",
+    "href": "Exploratoria.html#diagrama-circular-3d-y-diagrama-de-barras",
+    "title": "Estadística exploratoria",
+    "section": "Diagrama circular 3d y diagrama de barras",
+    "text": "Diagrama circular 3d y diagrama de barras\n\nlibrary(plotrix)\npie3D(table(TAD$GEN), radius=0.9,main=\"Numero de personas de cada género\",labels=c(\"Mujeres\",\"Hombres\"),explode=0.1,col = topo.colors(length(table(TAD$GEN))), border = \"white\")",
     "crumbs": [
       "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
+      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
     ]
   },
   {
-    "objectID": "PruebHipUnaYDosMedias_var.html#prueba-de-varianzas-por-género",
-    "href": "PruebHipUnaYDosMedias_var.html#prueba-de-varianzas-por-género",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
-    "section": "Prueba de varianzas por género",
-    "text": "Prueba de varianzas por género\nComparación de las varianzas del colesterol entre hombres y mujeres.\n\nvar.test(Colesterol ~ GEN, data = tad, alternative = \"two.sided\")\n\n\n    F test to compare two variances\n\ndata:  Colesterol by GEN\nF = 0.95162, num df = 114, denom df = 87, p-value = 0.7987\nalternative hypothesis: true ratio of variances is not equal to 1\n95 percent confidence interval:\n 0.6364444 1.4077104\nsample estimates:\nratio of variances \n         0.9516164",
+    "objectID": "Exploratoria.html#diagrama-de-barras-y-diagrama-circular-con-leyenda",
+    "href": "Exploratoria.html#diagrama-de-barras-y-diagrama-circular-con-leyenda",
+    "title": "Estadística exploratoria",
+    "section": "Diagrama de barras y diagrama circular con leyenda",
+    "text": "Diagrama de barras y diagrama circular con leyenda\n\n#r_color &lt;- colors()\n#head(r_color, 50)\nbarplot(table(TAD$GEN),col=\"thistle3\")\n\n\n\n\n\n\n\nbarplot(table(TAD$EST),col=\"#D02090\",main=\"Frecuencias de la variable estrato socioeconómico\")\n\n\n\n\n\n\n\n#vcreacion del grafico, título, leyenda\nleyenda &lt;-c(\"Mujeres\",\"Hombres\")\npie(table(TAD$GEN), main=\"Numero de personas de cada género\", col = heat.colors(length(table(TAD$GEN))))\nlegend(\"topright\", leyenda, cex = 0.8, fill = heat.colors(length(leyenda)))\n\n\n\n\n\n\n\npie(table(TAD$EST), main=\"Numero de personas de cada género\", col = terrain.colors(length(table(TAD$EST))))\nleyenda &lt;-c(\"1\",\"2\",\"3\",\"4\",\"5\",\"6\")\nlegend(\"topright\", leyenda, cex = 0.8, fill = terrain.colors(length(leyenda)))\n\n\n\n\n\n\n\n\n##Diagrama de tallo y hojas. Histograma frecuencias absolutas sin y con título\n\nstem(TAD$Colesterol, scale = 1)\n\n\n  The decimal point is 1 digit(s) to the right of the |\n\n  17 | 5555\n  18 | 7\n  19 | 888888\n  20 | 0000000000000000000111226666889\n  21 | 333444444555555555556666688888888888\n  22 | 0000000133333\n  23 | 0000001111133455555555555555557779999\n  24 | 033333334668\n  25 | 344444444\n  26 | 0888888\n  27 | 55\n  28 | 000005557\n  29 | 00000222222222222255\n  30 | 00000\n  31 | 00000000555\n\nhist(TAD$Colesterol,col=\"purple\",freq=F)\n\n\n\n\n\n\n\nhist(TAD$Colesterol,col=\"#98F5FF\",freq=F,main=\"Distribución de frecuencias de los niveles de colesterol\",xlab=\"Colesterol\",ylab=\"Frecuencias\")\n\n\n\n\n\n\n\nhist(TAD$Colesterol,col=\"#98F5FF\",freq=F,main=\"Distribución de frecuencias de los niveles de colesterol\",xlab=\"Colesterol\",ylab=\"Frecuencias\",plot=F)\n\nWarning in hist.default(TAD$Colesterol, col = \"#98F5FF\", freq = F, main =\n\"Distribución de frecuencias de los niveles de colesterol\", : arguments 'freq',\n'col', 'main', 'xlab', 'ylab' are not made use of\n\n\n$breaks\n[1] 160 180 200 220 240 260 280 300 320\n\n$counts\n[1]  4 26 55 44 21 13 29 11\n\n$density\n[1] 0.0009852217 0.0064039409 0.0135467980 0.0108374384 0.0051724138\n[6] 0.0032019704 0.0071428571 0.0027093596\n\n$mids\n[1] 170 190 210 230 250 270 290 310\n\n$xname\n[1] \"TAD$Colesterol\"\n\n$equidist\n[1] TRUE\n\nattr(,\"class\")\n[1] \"histogram\"\n\n\n##Diagrama de caja general, por grupos y puntos superpuestos\n\nboxplot(TAD$Colesterol,col=\"green\")\n\n\n\n\n\n\n\nboxplot(TAD$Colesterol,col=\"#66CDAA\",ylab=\"Colesterol\",main=\"Diagrama de caja de Colesterol\")\n\n\n\n\n\n\n\nboxplot(TAD$Colesterol,col=\"burlywood1\",ylab=\"Colesterol\",main=\"Diagrama de caja de Colesterol\")\n\n\n\n\n\n\n\nboxplot(TAD$IMC,col=\"#F0FFFF\",ylab=\"Colesterol\",main=\"Diagrama de caja de Colesterol\")\nstripchart(TAD$IMC, method = \"jitter\", pch = 19, add = TRUE, col = \"red\", vertical = TRUE)\n\n\n\n\n\n\n\nboxplot(TAD$Colesterol~ TAD$GEN,col=\"#FFE4E1\",ylab=\"Colesterol\",main=\"Diagrama de caja de Colesterol\")\nstripchart(TAD$Colesterol~ TAD$GEN, method = \"jitter\", pch = 19, add = TRUE, col = \"#CD8162\", vertical = TRUE)\n\n\n\n\n\n\n\nboxplot(TAD$TADias~ TAD$GEN,col=\"#FFE4E1\",ylab=\"Colesterol\",main=\"Diagrama de caja de Colesterol\")\nstripchart(TAD$TADias~ TAD$EST, method = \"jitter\", pch = 19, add = TRUE, col = \"#6A5ACD\", vertical = TRUE)\n\n\n\n\n\n\n\n\n##Tablas de contingencia, conteos, proporción, porcentajes con respecto al total, porcentajes por fila y porcentajes por columna, diagramas de barras bivariados\n\nTablaCruzada &lt;- table(TAD$GEN,TAD$EST)\nTablaCruzada\n\n   \n     1  2  3  4  5  6\n  f 16 14 19 42 21  3\n  m  2  3 26 15 30 12\n\nTablaCruzada_propFilas=prop.table(TablaCruzada, margin = 1)\nTablaCruzada_propColumnas=prop.table(TablaCruzada, margin = 2)\nTablaCruzada100 &lt;- addmargins(TablaCruzada * 100)\npar(mfrow = c(1, 2))\ncolores2 &lt;- c(\"#A020F0\", \"#FFBBFF\")\nbarplot(TablaCruzada, col = colores2)\npar(mfrow = c(1, 2))\n\n\n\n\n\n\n\nbarplot(TablaCruzada_propFilas, col = colores2, beside = TRUE)\nlegend(\"topleft\", legend = c(\"Femenino\", \"Masculino\"), fill = colores2)\ncolores6 &lt;- c(\"salmon\", \"salmon1\",\"salmon2\",\"salmon3\",\"salmon4\",\"tan1\")\nbarplot(TablaCruzada_propColumnas, col = colores6, beside = TRUE)\n\n\n\n\n\n\n\npar(mfrow = c(1, 1))\npar(mfrow = c(1, 2))\nmosaicplot(TablaCruzada, cex = 1.1, col = colores6)\nmosaicplot(TablaCruzada_propFilas, col = colores2)\npar(mfrow = c(1, 1))\nlegend(\"topleft\", legend = c(\"No\", \"Si\"), fill = colores6)\n\n\n\n\n\n\n\nbarplot(TablaCruzada_propColumnas, col = colores6)\n\n\n\n\n\n\n\n\n##Diagramas de dispersión generales y por grupos\n\nplot(TAD$Colesterol,TAD$IMC,main=\"Diagrama de dispersión, Colesterol Vs. Índice de masa corporal\",xlab=\"Colesterol\",ylab=\"Índice de masa corporal\")\n\n\n\n\n\n\n\nplot(TAD$Colesterol,TAD$IMC,col=rainbow(length(levels(factor(TAD$GEN)))),main=\"Diagrama de dispersión, Colesterol Vs. Índice de masa corporal por género\",xlab=\"Colesterol\",ylab=\"Índice de masa corporal\")\nleyenda=c(\"Mujeres\",\"Hombres\")\nlegend(\"topright\", leyenda, cex = 0.8, fill = rainbow(length(leyenda)))\n\n\n\n\n\n\n\n\n##Matrices de diagramas de dispersión generales y por grupos. Diferentes gráficos en la diagonal, diagramas de caja, histogramas, densidades.\n\nlibrary(car)\n\nCargando paquete requerido: carData\n\nscatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,diagonal=list(method=\"boxplot\"))\n\n\n\n\n\n\n\nscatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,diagonal=list(method=\"histogram\"))\n\n\n\n\n\n\n\nscatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,groups=TAD$GEN,by.groups=T)\n\n\n\n\n\n\n\nscatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,groups=TAD$EST,by.groups=T)\n\nWarning in smoother(x[subs], y[subs], col = smoother.args$col[i], log.x =\nFALSE, : could not fit smooth\n\n\n\n\n\n\n\n\n\n##Gráfico de violin\n\nplot(density(TAD$TADias))\n\n\n\n\n\n\n\nlibrary(vioplot)\n\nCargando paquete requerido: sm\n\n\nPackage 'sm', version 2.2-6.0: type help(sm) for summary information\n\n\nCargando paquete requerido: zoo\n\n\n\nAdjuntando el paquete: 'zoo'\n\n\nThe following objects are masked from 'package:base':\n\n    as.Date, as.Date.numeric\n\nvioplot(TAD$Colesterol~ TAD$GEN)\n\n\n\n\n\n\n\nvioplot(TAD$Colesterol~ TAD$EST,  horizontal = TRUE,col=rainbow(6))\n\n\n\n\n\n\n\n\n##Matrices de covarianza y correlación\n\nMatrizCor=cor(TAD[,1:4])\nMatrizCor\n\n                Edad Colesterol       IMC    TADias\nEdad       1.0000000  0.1712920 0.1083315 0.3001454\nColesterol 0.1712920  1.0000000 0.6193804 0.7376903\nIMC        0.1083315  0.6193804 1.0000000 0.6441986\nTADias     0.3001454  0.7376903 0.6441986 1.0000000\n\nMatrizCov=cov(TAD[,1:4])\nMatrizCov\n\n                Edad Colesterol       IMC    TADias\nEdad       62.043945   48.10003  3.510507  27.69097\nColesterol 48.100034 1270.91670 90.840898 308.02748\nIMC         3.510507   90.84090 16.925086  31.04145\nTADias     27.690972  308.02748 31.041455 137.18724\n\nMatrizVar=var(TAD[,1:4])\nMatrizVar\n\n                Edad Colesterol       IMC    TADias\nEdad       62.043945   48.10003  3.510507  27.69097\nColesterol 48.100034 1270.91670 90.840898 308.02748\nIMC         3.510507   90.84090 16.925086  31.04145\nTADias     27.690972  308.02748 31.041455 137.18724\n\n\n##Rostros de Chernoff\n\nlibrary(aplpack)\nfaces(TAD[1:12,1:4])\n\n\n\n\n\n\n\n\neffect of variables:\n modified item       Var         \n \"height of face   \" \"Edad\"      \n \"width of face    \" \"Colesterol\"\n \"structure of face\" \"IMC\"       \n \"height of mouth  \" \"TADias\"    \n \"width of mouth   \" \"Edad\"      \n \"smiling          \" \"Colesterol\"\n \"height of eyes   \" \"IMC\"       \n \"width of eyes    \" \"TADias\"    \n \"height of hair   \" \"Edad\"      \n \"width of hair   \"  \"Colesterol\"\n \"style of hair   \"  \"IMC\"       \n \"height of nose  \"  \"TADias\"    \n \"width of nose   \"  \"Edad\"      \n \"width of ear    \"  \"Colesterol\"\n \"height of ear   \"  \"IMC\"",
     "crumbs": [
       "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
-    ]
-  },
-  {
-    "objectID": "PruebHipUnaYDosMedias_var.html#prueba-de-medias-por-género",
-    "href": "PruebHipUnaYDosMedias_var.html#prueba-de-medias-por-género",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
-    "section": "Prueba de medias por género",
-    "text": "Prueba de medias por género\n\nt.test(Colesterol ~ GEN, data = tad)\n\n\n    Welch Two Sample t-test\n\ndata:  Colesterol by GEN\nt = -0.46934, df = 184.98, p-value = 0.6394\nalternative hypothesis: true difference in means between group f and group m is not equal to 0\n95 percent confidence interval:\n -12.395865   7.631438\nsample estimates:\nmean in group f mean in group m \n       238.2087        240.5909 \n\nt.test(Colesterol ~ GEN, data = tad, mu = 2, var.equal = FALSE, alternative = \"less\")\n\n\n    Welch Two Sample t-test\n\ndata:  Colesterol by GEN\nt = -0.86338, df = 184.98, p-value = 0.1945\nalternative hypothesis: true difference in means between group f and group m is less than 2\n95 percent confidence interval:\n    -Inf 6.00855\nsample estimates:\nmean in group f mean in group m \n       238.2087        240.5909",
-    "crumbs": [
-      "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
-    ]
-  },
-  {
-    "objectID": "PruebHipUnaYDosMedias_var.html#estadísticos-descriptivos",
-    "href": "PruebHipUnaYDosMedias_var.html#estadísticos-descriptivos",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
-    "section": "Estadísticos descriptivos",
-    "text": "Estadísticos descriptivos\n\ncol &lt;- tad$Colesterol\ndescriptivas &lt;- data.frame(\n  n         = length(col),\n  media     = mean(col),\n  mediana   = median(col),\n  desv_est  = sd(col),\n  varianza  = var(col),\n  CV_pct    = sd(col) / mean(col) * 100,\n  minimo    = min(col),\n  Q1        = quantile(col, 0.25),\n  Q3        = quantile(col, 0.75),\n  maximo    = max(col),\n  asimetria = moments::skewness(col),\n  curtosis  = moments::kurtosis(col)   # normal = 3\n)\nround(descriptivas, 3)\n\n      n   media mediana desv_est varianza CV_pct minimo    Q1  Q3 maximo\n25% 203 239.241     231    35.65 1270.917 14.901    175 214.5 268    315\n    asimetria curtosis\n25%     0.585    2.247\n\n# Por género\ntad |&gt;\n  group_by(GEN) |&gt;\n  summarise(n = n(), media = mean(Colesterol), mediana = median(Colesterol),\n            varianza = var(Colesterol), desv_est = sd(Colesterol),\n            asimetria = moments::skewness(Colesterol),\n            curtosis = moments::kurtosis(Colesterol))\n\n# A tibble: 2 × 8\n  GEN       n media mediana varianza desv_est asimetria curtosis\n  &lt;fct&gt; &lt;int&gt; &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;\n1 f       115  238.     234    1248.     35.3     0.595     2.53\n2 m        88  241.     230    1312.     36.2     0.569     1.90",
-    "crumbs": [
-      "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
-    ]
-  },
-  {
-    "objectID": "PruebHipUnaYDosMedias_var.html#evaluación-preliminar-del-supuesto-de-normalidad",
-    "href": "PruebHipUnaYDosMedias_var.html#evaluación-preliminar-del-supuesto-de-normalidad",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
-    "section": "Evaluación preliminar del supuesto de normalidad",
-    "text": "Evaluación preliminar del supuesto de normalidad\nLas pruebas anteriores, especialmente las de las varianzas son válidas solo si se puede asumir distribución normal para la variable Colesterol. En caso contrario, no se puede asegurar nada acerca de la confianza de los intervalos o de las pruebas de hipótesis ya que se desconoce por completo la distribución de probabilidad tanto de la variable como de los estadísticos de prueba asociados.\n\nhist(tad$Colesterol, freq = FALSE, ylab = \"Densidad\", col = \"orange\",\n     ylim = c(0, 0.018), main = \"Distribución de frecuencias de X\", xlab = \"X\")\nlines(density(tad$Colesterol), col = \"orange4\", lwd = 4)\ncurve(dnorm(x, mean = mean(tad$Colesterol), sd = sd(tad$Colesterol)),\n      60, 130, col = \"midnightblue\", add = TRUE, lwd = 3)",
-    "crumbs": [
-      "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
-    ]
-  },
-  {
-    "objectID": "PruebHipUnaYDosMedias_var.html#gráficos-de-normalidad",
-    "href": "PruebHipUnaYDosMedias_var.html#gráficos-de-normalidad",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
-    "section": "Gráficos de normalidad",
-    "text": "Gráficos de normalidad\n\nggplot(tad, aes(x = Colesterol)) +\n  geom_histogram(aes(y = after_stat(density)), bins = 7,\n                 fill = \"lightblue\", color = \"white\") +\n  geom_density(color = \"blue\", linewidth = 1) +\n  stat_function(fun = dnorm,\n                args = list(mean = mean(tad$Colesterol), sd = sd(tad$Colesterol)),\n                color = \"red\", linewidth = 1, linetype = \"dashed\") +\n  labs(title = \"Histograma de colesterol\", x = \"Colesterol\", y = \"Densidad\") +\n  theme_minimal()\n\n\n\n\n\n\n\nggplot(tad, aes(sample = Colesterol)) +\n  stat_qq() + stat_qq_line(color = \"red\") +\n  labs(title = \"Gráfico Q-Q normal\", x = \"Cuantiles teóricos\", y = \"Cuantiles muestrales\") +\n  theme_minimal()\n\n\n\n\n\n\n\nggplot(tad, aes(sample = Colesterol)) +\n  stat_qq() + stat_qq_line(color = \"red\") +\n  facet_wrap(~ GEN) +\n  labs(title = \"Q-Q normal por género\") +\n  theme_minimal()\n\n\n\n\n\n\n\nboxplot(tad$Colesterol, horizontal = TRUE, col = \"lightblue\", main = \"Colesterol\")",
-    "crumbs": [
-      "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
-    ]
-  },
-  {
-    "objectID": "PruebHipUnaYDosMedias_var.html#pruebas-de-normalidad",
-    "href": "PruebHipUnaYDosMedias_var.html#pruebas-de-normalidad",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
-    "section": "Pruebas de normalidad",
-    "text": "Pruebas de normalidad\n\nshapiro.test(tad$Colesterol)\n\n\n    Shapiro-Wilk normality test\n\ndata:  tad$Colesterol\nW = 0.91965, p-value = 4.484e-09\n\nlillie.test(tad$Colesterol)\n\n\n    Lilliefors (Kolmogorov-Smirnov) normality test\n\ndata:  tad$Colesterol\nD = 0.14341, p-value = 6.136e-11\n\nad.test(tad$Colesterol)\n\n\n    Anderson-Darling normality test\n\ndata:  tad$Colesterol\nA = 6.2702, p-value = 1.893e-15\n\njarque.test(tad$Colesterol)\n\n\n    Jarque-Bera Normality Test\n\ndata:  tad$Colesterol\nJB = 16.354, p-value = 0.0002811\nalternative hypothesis: greater\n\nagostino.test(tad$Colesterol)\n\n\n    D'Agostino skewness test\n\ndata:  tad$Colesterol\nskew = 0.58456, z = 3.29024, p-value = 0.001001\nalternative hypothesis: data have a skewness\n\nanscombe.test(tad$Colesterol)\n\n\n    Anscombe-Glynn kurtosis test\n\ndata:  tad$Colesterol\nkurt = 2.2472, z = -3.3599, p-value = 0.0007797\nalternative hypothesis: kurtosis is not equal to 3\n\n\n\npruebas &lt;- list(shapiro.test(col), lillie.test(col), ad.test(col), jarque.test(col))\ndata.frame(\n  Prueba      = c(\"Shapiro-Wilk\", \"Lilliefors\", \"Anderson-Darling\", \"Jarque-Bera\"),\n  Estadistico = sapply(pruebas, function(p) unname(p$statistic)),\n  p_valor     = sapply(pruebas, function(p) p$p.value)\n) |&gt; mutate(across(where(is.numeric), ~ round(.x, 4)))\n\n            Prueba Estadistico p_valor\n1     Shapiro-Wilk      0.9196   0e+00\n2       Lilliefors      0.1434   0e+00\n3 Anderson-Darling      6.2702   0e+00\n4      Jarque-Bera     16.3539   3e-04",
-    "crumbs": [
-      "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
-    ]
-  },
-  {
-    "objectID": "PruebHipUnaYDosMedias_var.html#normalidad-por-género-y-por-estrato",
-    "href": "PruebHipUnaYDosMedias_var.html#normalidad-por-género-y-por-estrato",
-    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
-    "section": "Normalidad por género y por estrato",
-    "text": "Normalidad por género y por estrato\n\ntapply(tad$Colesterol, tad$GEN, shapiro.test)\n\n$f\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.92492, p-value = 7.123e-06\n\n\n$m\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.88126, p-value = 8.153e-07\n\ntapply(tad$Colesterol, tad$ESTRATO, shapiro.test)\n\n$`1`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.58386, p-value = 4.702e-06\n\n\n$`2`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.79818, p-value = 0.001915\n\n\n$`3`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.92448, p-value = 0.006014\n\n\n$`4`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.87978, p-value = 3.973e-05\n\n\n$`5`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.77344, p-value = 1.837e-07\n\n\n$`6`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.77692, p-value = 0.001887\n\n\n\ntad |&gt;\n  group_by(GEN) |&gt;\n  summarise(W = shapiro.test(Colesterol)$statistic,\n            p_valor = shapiro.test(Colesterol)$p.value)\n\n# A tibble: 2 × 3\n  GEN       W     p_valor\n  &lt;fct&gt; &lt;dbl&gt;       &lt;dbl&gt;\n1 f     0.925 0.00000712 \n2 m     0.881 0.000000815\n\nmodelo &lt;- lm(Colesterol ~ GEN, data = tad)\nshapiro.test(residuals(modelo))\n\n\n    Shapiro-Wilk normality test\n\ndata:  residuals(modelo)\nW = 0.9227, p-value = 7.574e-09\n\nqqnorm(residuals(modelo)); qqline(residuals(modelo), col = \"red\")",
-    "crumbs": [
-      "Inicio",
-      "Pruebas de hipótesis para una y dos medias (varianzas)"
+      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
     ]
   },
   {
@@ -698,100 +651,203 @@
     ]
   },
   {
-    "objectID": "Exploratoria.html",
-    "href": "Exploratoria.html",
-    "title": "Estadística exploratoria",
+    "objectID": "PruebHipUnaYDosMedias_var.html",
+    "href": "PruebHipUnaYDosMedias_var.html",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
     "section": "",
-    "text": "library(readxl)\nTAD &lt;- read_excel(\"TAD.xlsx\", col_types = c(\"numeric\", \n                                        \"numeric\", \"numeric\", \"numeric\", \"text\", \n                                          \"text\"))\ncolnames(TAD)=c(\"Edad\",\"Colesterol\",\"IMC\",\"TADias\",\"GEN\",\"EST\")\nhead(TAD) \n\n# A tibble: 6 × 6\n   Edad Colesterol   IMC TADias GEN   EST  \n  &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;\n1    42        292  31.6     97 f     1    \n2    64        235  30.8     90 f     3    \n3    47        200  25.6     80 f     4    \n4    56        200  26.2     75 m     5    \n5    54        300  32.0    100 m     6    \n6    48        215  23.2     67 m     5    \n\ntail(TAD)\n\n# A tibble: 6 × 6\n   Edad Colesterol   IMC TADias GEN   EST  \n  &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;\n1    57        216  21.2     65 f     4    \n2    52        254  27.0     70 m     3    \n3    67        243  23.9     85 m     3    \n4    49        239  22.0     75 f     2    \n5    42        292  31.6     97 f     1    \n6    64        235  30.8     90 f     3    \n\nstr(TAD)\n\ntibble [203 × 6] (S3: tbl_df/tbl/data.frame)\n $ Edad      : num [1:203] 42 64 47 56 54 48 57 52 67 46 ...\n $ Colesterol: num [1:203] 292 235 200 200 300 215 216 254 310 237 ...\n $ IMC       : num [1:203] 31.6 30.8 25.6 26.2 32 ...\n $ TADias    : num [1:203] 97 90 80 75 100 67 65 70 105 70 ...\n $ GEN       : chr [1:203] \"f\" \"f\" \"f\" \"m\" ...\n $ EST       : chr [1:203] \"1\" \"3\" \"4\" \"5\" ...",
+    "text": "Leer los datos cuando están en formato .xlsx, revisar que se está leyendo bien, viendo el encabezado de la tabla y un resumen descriptivo. El estrato se ha leído como numérica, entonces se convierte a factor. Además se ponen nombres mas cortos a las variables.\n\nlibrary(readxl)\nlibrary(ggplot2)\nlibrary(moments)\nlibrary(nortest)\nlibrary(dplyr)\nlibrary(EnvStats)\nlibrary(Hmisc)    # mean_cl_normal\n\ntad &lt;- read_excel(\"TAD.xlsx\")\nhead(tad)\n\n# A tibble: 6 × 6\n   Edad Colesterol `Indice de masa corporal` Tensión arterial dia…¹ Género    ES\n  &lt;dbl&gt;      &lt;dbl&gt;                     &lt;dbl&gt;                  &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt;\n1    42        292                      31.6                     97 f          1\n2    64        235                      30.8                     90 f          3\n3    47        200                      25.6                     80 f          4\n4    56        200                      26.2                     75 m          5\n5    54        300                      32.0                    100 m          6\n6    48        215                      23.2                     67 m          5\n# ℹ abbreviated name: ¹​`Tensión arterial diastólica`\n\nsummary(tad)\n\n      Edad        Colesterol    Indice de masa corporal\n Min.   :42.0   Min.   :175.0   Min.   :19.10          \n 1st Qu.:48.0   1st Qu.:214.5   1st Qu.:22.70          \n Median :56.0   Median :231.0   Median :25.61          \n Mean   :55.4   Mean   :239.2   Mean   :26.16          \n 3rd Qu.:63.0   3rd Qu.:268.0   3rd Qu.:30.80          \n Max.   :68.0   Max.   :315.0   Max.   :34.44          \n Tensión arterial diastólica       Género          ES       \n Min.   : 65.00              Length   :203   Min.   :1.000  \n 1st Qu.: 75.00              N.unique :  2   1st Qu.:3.000  \n Median : 80.00              N.blank  :  0   Median :4.000  \n Mean   : 83.03              Min.nchar:  1   Mean   :3.744  \n 3rd Qu.: 92.50              Max.nchar:  1   3rd Qu.:5.000  \n Max.   :105.00                              Max.   :6.000  \n\ntad$ES &lt;- as.factor(tad$ES)\ncolnames(tad) &lt;- c(\"Edad\",\"Colesterol\",\"IMC\",\"TAD\",\"GEN\",\"ESTRATO\")\ntad$GEN &lt;- as.factor(tad$GEN)",
     "crumbs": [
       "Inicio",
-      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
     ]
   },
   {
-    "objectID": "Exploratoria.html#leer-la-tabla-de-datos-en-formato-excel",
-    "href": "Exploratoria.html#leer-la-tabla-de-datos-en-formato-excel",
-    "title": "Estadística exploratoria",
+    "objectID": "PruebHipUnaYDosMedias_var.html#lectura-y-revisión-de-datos.",
+    "href": "PruebHipUnaYDosMedias_var.html#lectura-y-revisión-de-datos.",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
     "section": "",
-    "text": "library(readxl)\nTAD &lt;- read_excel(\"TAD.xlsx\", col_types = c(\"numeric\", \n                                        \"numeric\", \"numeric\", \"numeric\", \"text\", \n                                          \"text\"))\ncolnames(TAD)=c(\"Edad\",\"Colesterol\",\"IMC\",\"TADias\",\"GEN\",\"EST\")\nhead(TAD) \n\n# A tibble: 6 × 6\n   Edad Colesterol   IMC TADias GEN   EST  \n  &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;\n1    42        292  31.6     97 f     1    \n2    64        235  30.8     90 f     3    \n3    47        200  25.6     80 f     4    \n4    56        200  26.2     75 m     5    \n5    54        300  32.0    100 m     6    \n6    48        215  23.2     67 m     5    \n\ntail(TAD)\n\n# A tibble: 6 × 6\n   Edad Colesterol   IMC TADias GEN   EST  \n  &lt;dbl&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;\n1    57        216  21.2     65 f     4    \n2    52        254  27.0     70 m     3    \n3    67        243  23.9     85 m     3    \n4    49        239  22.0     75 f     2    \n5    42        292  31.6     97 f     1    \n6    64        235  30.8     90 f     3    \n\nstr(TAD)\n\ntibble [203 × 6] (S3: tbl_df/tbl/data.frame)\n $ Edad      : num [1:203] 42 64 47 56 54 48 57 52 67 46 ...\n $ Colesterol: num [1:203] 292 235 200 200 300 215 216 254 310 237 ...\n $ IMC       : num [1:203] 31.6 30.8 25.6 26.2 32 ...\n $ TADias    : num [1:203] 97 90 80 75 100 67 65 70 105 70 ...\n $ GEN       : chr [1:203] \"f\" \"f\" \"f\" \"m\" ...\n $ EST       : chr [1:203] \"1\" \"3\" \"4\" \"5\" ...",
+    "text": "Leer los datos cuando están en formato .xlsx, revisar que se está leyendo bien, viendo el encabezado de la tabla y un resumen descriptivo. El estrato se ha leído como numérica, entonces se convierte a factor. Además se ponen nombres mas cortos a las variables.\n\nlibrary(readxl)\nlibrary(ggplot2)\nlibrary(moments)\nlibrary(nortest)\nlibrary(dplyr)\nlibrary(EnvStats)\nlibrary(Hmisc)    # mean_cl_normal\n\ntad &lt;- read_excel(\"TAD.xlsx\")\nhead(tad)\n\n# A tibble: 6 × 6\n   Edad Colesterol `Indice de masa corporal` Tensión arterial dia…¹ Género    ES\n  &lt;dbl&gt;      &lt;dbl&gt;                     &lt;dbl&gt;                  &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt;\n1    42        292                      31.6                     97 f          1\n2    64        235                      30.8                     90 f          3\n3    47        200                      25.6                     80 f          4\n4    56        200                      26.2                     75 m          5\n5    54        300                      32.0                    100 m          6\n6    48        215                      23.2                     67 m          5\n# ℹ abbreviated name: ¹​`Tensión arterial diastólica`\n\nsummary(tad)\n\n      Edad        Colesterol    Indice de masa corporal\n Min.   :42.0   Min.   :175.0   Min.   :19.10          \n 1st Qu.:48.0   1st Qu.:214.5   1st Qu.:22.70          \n Median :56.0   Median :231.0   Median :25.61          \n Mean   :55.4   Mean   :239.2   Mean   :26.16          \n 3rd Qu.:63.0   3rd Qu.:268.0   3rd Qu.:30.80          \n Max.   :68.0   Max.   :315.0   Max.   :34.44          \n Tensión arterial diastólica       Género          ES       \n Min.   : 65.00              Length   :203   Min.   :1.000  \n 1st Qu.: 75.00              N.unique :  2   1st Qu.:3.000  \n Median : 80.00              N.blank  :  0   Median :4.000  \n Mean   : 83.03              Min.nchar:  1   Mean   :3.744  \n 3rd Qu.: 92.50              Max.nchar:  1   3rd Qu.:5.000  \n Max.   :105.00                              Max.   :6.000  \n\ntad$ES &lt;- as.factor(tad$ES)\ncolnames(tad) &lt;- c(\"Edad\",\"Colesterol\",\"IMC\",\"TAD\",\"GEN\",\"ESTRATO\")\ntad$GEN &lt;- as.factor(tad$GEN)",
     "crumbs": [
       "Inicio",
-      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
     ]
   },
   {
-    "objectID": "Exploratoria.html#medidas-de-resumen-univariadas-tendencia-central-y-su-variabilidad",
-    "href": "Exploratoria.html#medidas-de-resumen-univariadas-tendencia-central-y-su-variabilidad",
-    "title": "Estadística exploratoria",
-    "section": "Medidas de resumen univariadas, tendencia central y su variabilidad",
-    "text": "Medidas de resumen univariadas, tendencia central y su variabilidad\n\nmedia_col=mean(TAD$Colesterol)\nvarianza_col=var(TAD$Colesterol)\nsd_col=sd(TAD$Colesterol)\n#calcular cve\ncve_media_col=100*sd_col/media_col\nmedianaCol=median(TAD$Colesterol)\nMAD_col=mad(TAD$Colesterol)\ncve_mediana_col=100*MAD_col/medianaCol\n#min,max,cuartiles,media y median\nresumen=data.frame(Estadísticos_Descriptivos_univariados=c(mean(TAD$Colesterol),var(TAD$Colesterol),sd(TAD$Colesterol),100*sd(TAD$Colesterol)/mean(TAD$Colesterol),median(TAD$Colesterol),100*mad(TAD$Colesterol),mad(TAD$Colesterol)/median(TAD$Colesterol)))\nrownames(resumen)=c(\"Promedio\",\"Varianza\",\"Desv_estandar\",\"cve_media\",\"Mediana\",\"MAD\",\"cve_mediana\")\nresumen\n\n              Estadísticos_Descriptivos_univariados\nPromedio                                239.2413793\nVarianza                               1270.9166951\nDesv_estandar                            35.6499186\ncve_media                                14.9012343\nMediana                                 231.0000000\nMAD                                    3409.9800000\ncve_mediana                               0.1476182\n\nsummary(TAD$Colesterol)\n\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n  175.0   214.5   231.0   239.2   268.0   315.0 \n\n\n\nmin_TAD &lt;- min(TAD$TADias)\nmin_TAD\n\n[1] 65\n\nmax_TAD &lt;- max(TAD$TADias)\nmax_TAD\n\n[1] 105\n\nrange(TAD$TADias)\n\n[1]  65 105\n\nrango_TAD=max(TAD$TADias)-min(TAD$TADias)\ncuartiles_TAD &lt;- quantile(TAD$TADias,probs = seq(0,1,by=0.25))\ncuartiles_TAD\n\n   0%   25%   50%   75%  100% \n 65.0  75.0  80.0  92.5 105.0 \n\n#Cuartil 3 - Cuartil !\nrango_intercuartil_TAD&lt;- IQR(TAD$TADias)\nrango_intercuartil_TAD\n\n[1] 17.5\n\nMedidas_Posic=data.frame(\"Medidas de posición\"=c(min(TAD$TADias),max(TAD$TADias),max(TAD$TADias)-min(TAD$TADias),quantile(TAD$TADias,probs = seq(0,1,by=0.25)),IQR(TAD$TADias)))\nrownames(Medidas_Posic)=c(\"Mínimo\",\"Máximo\",\"Rango\",\"Cuartil0_min\",\"Cuartil_1\",\"Cuartil_2\",\"Cuartil_3\",\"Cuartil_4_max\",\"IQR\")\nMedidas_Posic\n\n              Medidas.de.posición\nMínimo                       65.0\nMáximo                      105.0\nRango                        40.0\nCuartil0_min                 65.0\nCuartil_1                    75.0\nCuartil_2                    80.0\nCuartil_3                    92.5\nCuartil_4_max               105.0\nIQR                          17.5",
+    "objectID": "PruebHipUnaYDosMedias_var.html#diagramas-de-caja-por-género-y-por-estrato",
+    "href": "PruebHipUnaYDosMedias_var.html#diagramas-de-caja-por-género-y-por-estrato",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "section": "Diagramas de caja por género y por estrato",
+    "text": "Diagramas de caja por género y por estrato\nPermite comparar los quartiles, la simetría, la variabilidad según el rango intercuartílico que determinan la longitud de la caja, entre grupos.\n\nboxplot(Colesterol ~ GEN, data = tad,col=heat.colors(2))\n\n\n\n\n\n\n\nboxplot(Colesterol ~ ESTRATO, data = tad,col=topo.colors(6))",
     "crumbs": [
       "Inicio",
-      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
     ]
   },
   {
-    "objectID": "Exploratoria.html#diagrama-circular-sencillo",
-    "href": "Exploratoria.html#diagrama-circular-sencillo",
-    "title": "Estadística exploratoria",
-    "section": "Diagrama circular sencillo",
-    "text": "Diagrama circular sencillo\n\nconteoEST=table(TAD$EST)\npie(conteoEST,col=\"#D02090\")\n\n\n\n\n\n\n\nconteoGEN=table(TAD$GEN)\npie(conteoGEN,col=\"#FFC1C1\")",
+    "objectID": "PruebHipUnaYDosMedias_var.html#varianzas-por-género",
+    "href": "PruebHipUnaYDosMedias_var.html#varianzas-por-género",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "section": "Varianzas por género",
+    "text": "Varianzas por género\n\ntad |&gt;\n  group_by(GEN) |&gt;\n  summarise(varianza = var(Colesterol, na.rm = TRUE),\n            desv_est = sd(Colesterol, na.rm = TRUE),\n            n = n())\n\n# A tibble: 2 × 4\n  GEN   varianza desv_est     n\n  &lt;fct&gt;    &lt;dbl&gt;    &lt;dbl&gt; &lt;int&gt;\n1 f        1248.     35.3   115\n2 m        1312.     36.2    88",
     "crumbs": [
       "Inicio",
-      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
     ]
   },
   {
-    "objectID": "Exploratoria.html#diagrama-circular-3d-y-diagrama-de-barras",
-    "href": "Exploratoria.html#diagrama-circular-3d-y-diagrama-de-barras",
-    "title": "Estadística exploratoria",
-    "section": "Diagrama circular 3d y diagrama de barras",
-    "text": "Diagrama circular 3d y diagrama de barras\n\nlibrary(plotrix)\npie3D(table(TAD$GEN), radius=0.9,main=\"Numero de personas de cada género\",labels=c(\"Mujeres\",\"Hombres\"),explode=0.1,col = topo.colors(length(table(TAD$GEN))), border = \"white\")",
+    "objectID": "PruebHipUnaYDosMedias_var.html#gráfico-de-medias-por-género",
+    "href": "PruebHipUnaYDosMedias_var.html#gráfico-de-medias-por-género",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "section": "Gráfico de medias por género",
+    "text": "Gráfico de medias por género\nSe grafican simultáneamente los intervalos de confianza para la media del colesterol por género.\n\nggplot(tad, aes(x = GEN, y = Colesterol, color = GEN)) +\n  stat_summary(fun = mean, geom = \"point\", size = 3) +\n  stat_summary(fun.data = mean_cl_normal, geom = \"errorbar\", width = 0.2) +\n  labs(title = \"Medias de colesterol por género con IC 95%\",\n       x = \"Género\", y = \"Colesterol\") +\n  theme_minimal()",
     "crumbs": [
       "Inicio",
-      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
     ]
   },
   {
-    "objectID": "Exploratoria.html#diagrama-de-barras-y-diagrama-circular-con-leyenda",
-    "href": "Exploratoria.html#diagrama-de-barras-y-diagrama-circular-con-leyenda",
-    "title": "Estadística exploratoria",
-    "section": "Diagrama de barras y diagrama circular con leyenda",
-    "text": "Diagrama de barras y diagrama circular con leyenda\n\n#r_color &lt;- colors()\n#head(r_color, 50)\nbarplot(table(TAD$GEN),col=\"thistle3\")\n\n\n\n\n\n\n\nbarplot(table(TAD$EST),col=\"#D02090\",main=\"Frecuencias de la variable estrato socioeconómico\")\n\n\n\n\n\n\n\n#vcreacion del grafico, título, leyenda\nleyenda &lt;-c(\"Mujeres\",\"Hombres\")\npie(table(TAD$GEN), main=\"Numero de personas de cada género\", col = heat.colors(length(table(TAD$GEN))))\nlegend(\"topright\", leyenda, cex = 0.8, fill = heat.colors(length(leyenda)))\n\n\n\n\n\n\n\npie(table(TAD$EST), main=\"Numero de personas de cada género\", col = terrain.colors(length(table(TAD$EST))))\nleyenda &lt;-c(\"1\",\"2\",\"3\",\"4\",\"5\",\"6\")\nlegend(\"topright\", leyenda, cex = 0.8, fill = terrain.colors(length(leyenda)))\n\n\n\n\n\n\n\n\n##Diagrama de tallo y hojas. Histograma frecuencias absolutas sin y con título\n\nstem(TAD$Colesterol, scale = 1)\n\n\n  The decimal point is 1 digit(s) to the right of the |\n\n  17 | 5555\n  18 | 7\n  19 | 888888\n  20 | 0000000000000000000111226666889\n  21 | 333444444555555555556666688888888888\n  22 | 0000000133333\n  23 | 0000001111133455555555555555557779999\n  24 | 033333334668\n  25 | 344444444\n  26 | 0888888\n  27 | 55\n  28 | 000005557\n  29 | 00000222222222222255\n  30 | 00000\n  31 | 00000000555\n\nhist(TAD$Colesterol,col=\"purple\",freq=F)\n\n\n\n\n\n\n\nhist(TAD$Colesterol,col=\"#98F5FF\",freq=F,main=\"Distribución de frecuencias de los niveles de colesterol\",xlab=\"Colesterol\",ylab=\"Frecuencias\")\n\n\n\n\n\n\n\nhist(TAD$Colesterol,col=\"#98F5FF\",freq=F,main=\"Distribución de frecuencias de los niveles de colesterol\",xlab=\"Colesterol\",ylab=\"Frecuencias\",plot=F)\n\nWarning in hist.default(TAD$Colesterol, col = \"#98F5FF\", freq = F, main =\n\"Distribución de frecuencias de los niveles de colesterol\", : arguments 'freq',\n'col', 'main', 'xlab', 'ylab' are not made use of\n\n\n$breaks\n[1] 160 180 200 220 240 260 280 300 320\n\n$counts\n[1]  4 26 55 44 21 13 29 11\n\n$density\n[1] 0.0009852217 0.0064039409 0.0135467980 0.0108374384 0.0051724138\n[6] 0.0032019704 0.0071428571 0.0027093596\n\n$mids\n[1] 170 190 210 230 250 270 290 310\n\n$xname\n[1] \"TAD$Colesterol\"\n\n$equidist\n[1] TRUE\n\nattr(,\"class\")\n[1] \"histogram\"\n\n\n##Diagrama de caja general, por grupos y puntos superpuestos\n\nboxplot(TAD$Colesterol,col=\"green\")\n\n\n\n\n\n\n\nboxplot(TAD$Colesterol,col=\"#66CDAA\",ylab=\"Colesterol\",main=\"Diagrama de caja de Colesterol\")\n\n\n\n\n\n\n\nboxplot(TAD$Colesterol,col=\"burlywood1\",ylab=\"Colesterol\",main=\"Diagrama de caja de Colesterol\")\n\n\n\n\n\n\n\nboxplot(TAD$IMC,col=\"#F0FFFF\",ylab=\"Colesterol\",main=\"Diagrama de caja de Colesterol\")\nstripchart(TAD$IMC, method = \"jitter\", pch = 19, add = TRUE, col = \"red\", vertical = TRUE)\n\n\n\n\n\n\n\nboxplot(TAD$Colesterol~ TAD$GEN,col=\"#FFE4E1\",ylab=\"Colesterol\",main=\"Diagrama de caja de Colesterol\")\nstripchart(TAD$Colesterol~ TAD$GEN, method = \"jitter\", pch = 19, add = TRUE, col = \"#CD8162\", vertical = TRUE)\n\n\n\n\n\n\n\nboxplot(TAD$TADias~ TAD$GEN,col=\"#FFE4E1\",ylab=\"Colesterol\",main=\"Diagrama de caja de Colesterol\")\nstripchart(TAD$TADias~ TAD$EST, method = \"jitter\", pch = 19, add = TRUE, col = \"#6A5ACD\", vertical = TRUE)\n\n\n\n\n\n\n\n\n##Tablas de contingencia, conteos, proporción, porcentajes con respecto al total, porcentajes por fila y porcentajes por columna, diagramas de barras bivariados\n\nTablaCruzada &lt;- table(TAD$GEN,TAD$EST)\nTablaCruzada\n\n   \n     1  2  3  4  5  6\n  f 16 14 19 42 21  3\n  m  2  3 26 15 30 12\n\nTablaCruzada_propFilas=prop.table(TablaCruzada, margin = 1)\nTablaCruzada_propColumnas=prop.table(TablaCruzada, margin = 2)\nTablaCruzada100 &lt;- addmargins(TablaCruzada * 100)\npar(mfrow = c(1, 2))\ncolores2 &lt;- c(\"#A020F0\", \"#FFBBFF\")\nbarplot(TablaCruzada, col = colores2)\npar(mfrow = c(1, 2))\n\n\n\n\n\n\n\nbarplot(TablaCruzada_propFilas, col = colores2, beside = TRUE)\nlegend(\"topleft\", legend = c(\"Femenino\", \"Masculino\"), fill = colores2)\ncolores6 &lt;- c(\"salmon\", \"salmon1\",\"salmon2\",\"salmon3\",\"salmon4\",\"tan1\")\nbarplot(TablaCruzada_propColumnas, col = colores6, beside = TRUE)\n\n\n\n\n\n\n\npar(mfrow = c(1, 1))\npar(mfrow = c(1, 2))\nmosaicplot(TablaCruzada, cex = 1.1, col = colores6)\nmosaicplot(TablaCruzada_propFilas, col = colores2)\npar(mfrow = c(1, 1))\nlegend(\"topleft\", legend = c(\"No\", \"Si\"), fill = colores6)\n\n\n\n\n\n\n\nbarplot(TablaCruzada_propColumnas, col = colores6)\n\n\n\n\n\n\n\n\n##Diagramas de dispersión generales y por grupos\n\nplot(TAD$Colesterol,TAD$IMC,main=\"Diagrama de dispersión, Colesterol Vs. Índice de masa corporal\",xlab=\"Colesterol\",ylab=\"Índice de masa corporal\")\n\n\n\n\n\n\n\nplot(TAD$Colesterol,TAD$IMC,col=rainbow(length(levels(factor(TAD$GEN)))),main=\"Diagrama de dispersión, Colesterol Vs. Índice de masa corporal por género\",xlab=\"Colesterol\",ylab=\"Índice de masa corporal\")\nleyenda=c(\"Mujeres\",\"Hombres\")\nlegend(\"topright\", leyenda, cex = 0.8, fill = rainbow(length(leyenda)))\n\n\n\n\n\n\n\n\n##Matrices de diagramas de dispersión generales y por grupos. Diferentes gráficos en la diagonal, diagramas de caja, histogramas, densidades.\n\nlibrary(car)\n\nCargando paquete requerido: carData\n\nscatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,diagonal=list(method=\"boxplot\"))\n\n\n\n\n\n\n\nscatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,diagonal=list(method=\"histogram\"))\n\n\n\n\n\n\n\nscatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,groups=TAD$GEN,by.groups=T)\n\n\n\n\n\n\n\nscatterplotMatrix(~ Colesterol + IMC + TADias + Edad, data = TAD,groups=TAD$EST,by.groups=T)\n\nWarning in smoother(x[subs], y[subs], col = smoother.args$col[i], log.x =\nFALSE, : could not fit smooth\n\n\n\n\n\n\n\n\n\n##Gráfico de violin\n\nplot(density(TAD$TADias))\n\n\n\n\n\n\n\nlibrary(vioplot)\n\nCargando paquete requerido: sm\n\n\nPackage 'sm', version 2.2-6.0: type help(sm) for summary information\n\n\nCargando paquete requerido: zoo\n\n\n\nAdjuntando el paquete: 'zoo'\n\n\nThe following objects are masked from 'package:base':\n\n    as.Date, as.Date.numeric\n\nvioplot(TAD$Colesterol~ TAD$GEN)\n\n\n\n\n\n\n\nvioplot(TAD$Colesterol~ TAD$EST,  horizontal = TRUE,col=rainbow(6))\n\n\n\n\n\n\n\n\n##Matrices de covarianza y correlación\n\nMatrizCor=cor(TAD[,1:4])\nMatrizCor\n\n                Edad Colesterol       IMC    TADias\nEdad       1.0000000  0.1712920 0.1083315 0.3001454\nColesterol 0.1712920  1.0000000 0.6193804 0.7376903\nIMC        0.1083315  0.6193804 1.0000000 0.6441986\nTADias     0.3001454  0.7376903 0.6441986 1.0000000\n\nMatrizCov=cov(TAD[,1:4])\nMatrizCov\n\n                Edad Colesterol       IMC    TADias\nEdad       62.043945   48.10003  3.510507  27.69097\nColesterol 48.100034 1270.91670 90.840898 308.02748\nIMC         3.510507   90.84090 16.925086  31.04145\nTADias     27.690972  308.02748 31.041455 137.18724\n\nMatrizVar=var(TAD[,1:4])\nMatrizVar\n\n                Edad Colesterol       IMC    TADias\nEdad       62.043945   48.10003  3.510507  27.69097\nColesterol 48.100034 1270.91670 90.840898 308.02748\nIMC         3.510507   90.84090 16.925086  31.04145\nTADias     27.690972  308.02748 31.041455 137.18724\n\n\n##Rostros de Chernoff\n\nlibrary(aplpack)\nfaces(TAD[1:12,1:4])\n\n\n\n\n\n\n\n\neffect of variables:\n modified item       Var         \n \"height of face   \" \"Edad\"      \n \"width of face    \" \"Colesterol\"\n \"structure of face\" \"IMC\"       \n \"height of mouth  \" \"TADias\"    \n \"width of mouth   \" \"Edad\"      \n \"smiling          \" \"Colesterol\"\n \"height of eyes   \" \"IMC\"       \n \"width of eyes    \" \"TADias\"    \n \"height of hair   \" \"Edad\"      \n \"width of hair   \"  \"Colesterol\"\n \"style of hair   \"  \"IMC\"       \n \"height of nose  \"  \"TADias\"    \n \"width of nose   \"  \"Edad\"      \n \"width of ear    \"  \"Colesterol\"\n \"height of ear   \"  \"IMC\"",
+    "objectID": "PruebHipUnaYDosMedias_var.html#gráfico-de-medias-por-estrato",
+    "href": "PruebHipUnaYDosMedias_var.html#gráfico-de-medias-por-estrato",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "section": "Gráfico de medias por estrato",
+    "text": "Gráfico de medias por estrato\nSe grafican simultáneamente los intervalos de confianza para la media del colesterol por estrato.\n\nggplot(tad, aes(x = ESTRATO, y = Colesterol, color = ESTRATO)) +\n  stat_summary(fun = mean, geom = \"point\", size = 3) +\n  stat_summary(fun.data = mean_cl_normal, geom = \"errorbar\", width = 0.2) +\n  labs(title = \"Medias de colesterol por estrato con IC 95%\",\n       x = \"Estrato\", y = \"Colesterol\") +\n  theme_minimal()",
     "crumbs": [
       "Inicio",
-      "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
     ]
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Métodos estadísticos",
+    "objectID": "PruebHipUnaYDosMedias_var.html#prueba-de-varianzas-por-género",
+    "href": "PruebHipUnaYDosMedias_var.html#prueba-de-varianzas-por-género",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "section": "Prueba de varianzas por género",
+    "text": "Prueba de varianzas por género\nComparación de las varianzas del colesterol entre hombres y mujeres.\n\nvar.test(Colesterol ~ GEN, data = tad, alternative = \"two.sided\")\n\n\n    F test to compare two variances\n\ndata:  Colesterol by GEN\nF = 0.95162, num df = 114, denom df = 87, p-value = 0.7987\nalternative hypothesis: true ratio of variances is not equal to 1\n95 percent confidence interval:\n 0.6364444 1.4077104\nsample estimates:\nratio of variances \n         0.9516164",
+    "crumbs": [
+      "Inicio",
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
+    ]
+  },
+  {
+    "objectID": "PruebHipUnaYDosMedias_var.html#prueba-de-medias-por-género",
+    "href": "PruebHipUnaYDosMedias_var.html#prueba-de-medias-por-género",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "section": "Prueba de medias por género",
+    "text": "Prueba de medias por género\n\nt.test(Colesterol ~ GEN, data = tad)\n\n\n    Welch Two Sample t-test\n\ndata:  Colesterol by GEN\nt = -0.46934, df = 184.98, p-value = 0.6394\nalternative hypothesis: true difference in means between group f and group m is not equal to 0\n95 percent confidence interval:\n -12.395865   7.631438\nsample estimates:\nmean in group f mean in group m \n       238.2087        240.5909 \n\nt.test(Colesterol ~ GEN, data = tad, mu = 2, var.equal = FALSE, alternative = \"less\")\n\n\n    Welch Two Sample t-test\n\ndata:  Colesterol by GEN\nt = -0.86338, df = 184.98, p-value = 0.1945\nalternative hypothesis: true difference in means between group f and group m is less than 2\n95 percent confidence interval:\n    -Inf 6.00855\nsample estimates:\nmean in group f mean in group m \n       238.2087        240.5909",
+    "crumbs": [
+      "Inicio",
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
+    ]
+  },
+  {
+    "objectID": "PruebHipUnaYDosMedias_var.html#estadísticos-descriptivos",
+    "href": "PruebHipUnaYDosMedias_var.html#estadísticos-descriptivos",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "section": "Estadísticos descriptivos",
+    "text": "Estadísticos descriptivos\n\ncol &lt;- tad$Colesterol\ndescriptivas &lt;- data.frame(\n  n         = length(col),\n  media     = mean(col),\n  mediana   = median(col),\n  desv_est  = sd(col),\n  varianza  = var(col),\n  CV_pct    = sd(col) / mean(col) * 100,\n  minimo    = min(col),\n  Q1        = quantile(col, 0.25),\n  Q3        = quantile(col, 0.75),\n  maximo    = max(col),\n  asimetria = moments::skewness(col),\n  curtosis  = moments::kurtosis(col)   # normal = 3\n)\nround(descriptivas, 3)\n\n      n   media mediana desv_est varianza CV_pct minimo    Q1  Q3 maximo\n25% 203 239.241     231    35.65 1270.917 14.901    175 214.5 268    315\n    asimetria curtosis\n25%     0.585    2.247\n\n# Por género\ntad |&gt;\n  group_by(GEN) |&gt;\n  summarise(n = n(), media = mean(Colesterol), mediana = median(Colesterol),\n            varianza = var(Colesterol), desv_est = sd(Colesterol),\n            asimetria = moments::skewness(Colesterol),\n            curtosis = moments::kurtosis(Colesterol))\n\n# A tibble: 2 × 8\n  GEN       n media mediana varianza desv_est asimetria curtosis\n  &lt;fct&gt; &lt;int&gt; &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;\n1 f       115  238.     234    1248.     35.3     0.595     2.53\n2 m        88  241.     230    1312.     36.2     0.569     1.90",
+    "crumbs": [
+      "Inicio",
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
+    ]
+  },
+  {
+    "objectID": "PruebHipUnaYDosMedias_var.html#evaluación-preliminar-del-supuesto-de-normalidad",
+    "href": "PruebHipUnaYDosMedias_var.html#evaluación-preliminar-del-supuesto-de-normalidad",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "section": "Evaluación preliminar del supuesto de normalidad",
+    "text": "Evaluación preliminar del supuesto de normalidad\nLas pruebas anteriores, especialmente las de las varianzas son válidas solo si se puede asumir distribución normal para la variable Colesterol. En caso contrario, no se puede asegurar nada acerca de la confianza de los intervalos o de las pruebas de hipótesis ya que se desconoce por completo la distribución de probabilidad tanto de la variable como de los estadísticos de prueba asociados.\n\nhist(tad$Colesterol, freq = FALSE, ylab = \"Densidad\", col = \"orange\",\n     ylim = c(0, 0.018), main = \"Distribución de frecuencias de X\", xlab = \"X\")\nlines(density(tad$Colesterol), col = \"orange4\", lwd = 4)\ncurve(dnorm(x, mean = mean(tad$Colesterol), sd = sd(tad$Colesterol)),\n      60, 130, col = \"midnightblue\", add = TRUE, lwd = 3)",
+    "crumbs": [
+      "Inicio",
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
+    ]
+  },
+  {
+    "objectID": "PruebHipUnaYDosMedias_var.html#gráficos-de-normalidad",
+    "href": "PruebHipUnaYDosMedias_var.html#gráficos-de-normalidad",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "section": "Gráficos de normalidad",
+    "text": "Gráficos de normalidad\n\nggplot(tad, aes(x = Colesterol)) +\n  geom_histogram(aes(y = after_stat(density)), bins = 7,\n                 fill = \"lightblue\", color = \"white\") +\n  geom_density(color = \"blue\", linewidth = 1) +\n  stat_function(fun = dnorm,\n                args = list(mean = mean(tad$Colesterol), sd = sd(tad$Colesterol)),\n                color = \"red\", linewidth = 1, linetype = \"dashed\") +\n  labs(title = \"Histograma de colesterol\", x = \"Colesterol\", y = \"Densidad\") +\n  theme_minimal()\n\n\n\n\n\n\n\nggplot(tad, aes(sample = Colesterol)) +\n  stat_qq() + stat_qq_line(color = \"red\") +\n  labs(title = \"Gráfico Q-Q normal\", x = \"Cuantiles teóricos\", y = \"Cuantiles muestrales\") +\n  theme_minimal()\n\n\n\n\n\n\n\nggplot(tad, aes(sample = Colesterol)) +\n  stat_qq() + stat_qq_line(color = \"red\") +\n  facet_wrap(~ GEN) +\n  labs(title = \"Q-Q normal por género\") +\n  theme_minimal()\n\n\n\n\n\n\n\nboxplot(tad$Colesterol, horizontal = TRUE, col = \"lightblue\", main = \"Colesterol\")",
+    "crumbs": [
+      "Inicio",
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
+    ]
+  },
+  {
+    "objectID": "PruebHipUnaYDosMedias_var.html#pruebas-de-normalidad",
+    "href": "PruebHipUnaYDosMedias_var.html#pruebas-de-normalidad",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "section": "Pruebas de normalidad",
+    "text": "Pruebas de normalidad\n\nshapiro.test(tad$Colesterol)\n\n\n    Shapiro-Wilk normality test\n\ndata:  tad$Colesterol\nW = 0.91965, p-value = 4.484e-09\n\nlillie.test(tad$Colesterol)\n\n\n    Lilliefors (Kolmogorov-Smirnov) normality test\n\ndata:  tad$Colesterol\nD = 0.14341, p-value = 6.136e-11\n\nad.test(tad$Colesterol)\n\n\n    Anderson-Darling normality test\n\ndata:  tad$Colesterol\nA = 6.2702, p-value = 1.893e-15\n\njarque.test(tad$Colesterol)\n\n\n    Jarque-Bera Normality Test\n\ndata:  tad$Colesterol\nJB = 16.354, p-value = 0.0002811\nalternative hypothesis: greater\n\nagostino.test(tad$Colesterol)\n\n\n    D'Agostino skewness test\n\ndata:  tad$Colesterol\nskew = 0.58456, z = 3.29024, p-value = 0.001001\nalternative hypothesis: data have a skewness\n\nanscombe.test(tad$Colesterol)\n\n\n    Anscombe-Glynn kurtosis test\n\ndata:  tad$Colesterol\nkurt = 2.2472, z = -3.3599, p-value = 0.0007797\nalternative hypothesis: kurtosis is not equal to 3\n\n\n\npruebas &lt;- list(shapiro.test(col), lillie.test(col), ad.test(col), jarque.test(col))\ndata.frame(\n  Prueba      = c(\"Shapiro-Wilk\", \"Lilliefors\", \"Anderson-Darling\", \"Jarque-Bera\"),\n  Estadistico = sapply(pruebas, function(p) unname(p$statistic)),\n  p_valor     = sapply(pruebas, function(p) p$p.value)\n) |&gt; mutate(across(where(is.numeric), ~ round(.x, 4)))\n\n            Prueba Estadistico p_valor\n1     Shapiro-Wilk      0.9196   0e+00\n2       Lilliefors      0.1434   0e+00\n3 Anderson-Darling      6.2702   0e+00\n4      Jarque-Bera     16.3539   3e-04",
+    "crumbs": [
+      "Inicio",
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
+    ]
+  },
+  {
+    "objectID": "PruebHipUnaYDosMedias_var.html#normalidad-por-género-y-por-estrato",
+    "href": "PruebHipUnaYDosMedias_var.html#normalidad-por-género-y-por-estrato",
+    "title": "Pruebas de hipótesis para una y dos medias (varianzas)",
+    "section": "Normalidad por género y por estrato",
+    "text": "Normalidad por género y por estrato\n\ntapply(tad$Colesterol, tad$GEN, shapiro.test)\n\n$f\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.92492, p-value = 7.123e-06\n\n\n$m\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.88126, p-value = 8.153e-07\n\ntapply(tad$Colesterol, tad$ESTRATO, shapiro.test)\n\n$`1`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.58386, p-value = 4.702e-06\n\n\n$`2`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.79818, p-value = 0.001915\n\n\n$`3`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.92448, p-value = 0.006014\n\n\n$`4`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.87978, p-value = 3.973e-05\n\n\n$`5`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.77344, p-value = 1.837e-07\n\n\n$`6`\n\n    Shapiro-Wilk normality test\n\ndata:  X[[i]]\nW = 0.77692, p-value = 0.001887\n\n\n\ntad |&gt;\n  group_by(GEN) |&gt;\n  summarise(W = shapiro.test(Colesterol)$statistic,\n            p_valor = shapiro.test(Colesterol)$p.value)\n\n# A tibble: 2 × 3\n  GEN       W     p_valor\n  &lt;fct&gt; &lt;dbl&gt;       &lt;dbl&gt;\n1 f     0.925 0.00000712 \n2 m     0.881 0.000000815\n\nmodelo &lt;- lm(Colesterol ~ GEN, data = tad)\nshapiro.test(residuals(modelo))\n\n\n    Shapiro-Wilk normality test\n\ndata:  residuals(modelo)\nW = 0.9227, p-value = 7.574e-09\n\nqqnorm(residuals(modelo)); qqline(residuals(modelo), col = \"red\")",
+    "crumbs": [
+      "Inicio",
+      "Pruebas de hipótesis para una y dos medias (varianzas)"
+    ]
+  },
+  {
+    "objectID": "R2_modelos_no_lineales.html",
+    "href": "R2_modelos_no_lineales.html",
+    "title": "Coeficientes de determinación en modelos no lineales",
     "section": "",
-    "text": "Estas notas reúnen el material del curso de Métodos estadísticos. Cada capítulo combina la teoría con ejemplos completos en R que se pueden reproducir.",
-    "crumbs": [
-      "Inicio"
-    ]
+    "text": "En el modelo lineal con intercepto, ajustado por mínimos cuadrados, todas las definiciones habituales del coeficiente de determinación coinciden. En regresión no lineal esto deja de ser cierto: distintas fórmulas que en el caso lineal son algebraicamente equivalentes producen valores diferentes, algunos mayores que 1 y otros negativos. En CRAN, la función R2nls() del paquete statforbiology (Andrea Onofri) calcula para objetos nls y drc dos versiones del \\(R^2\\) tomadas de Schabenberger y Pierce (2002): el \\(R^2\\) “tradicional” (ec. 5.23) y un pseudo-\\(R^2\\) (ec. 5.24). La documentación menciona además \\(R^2\\) ajustado, MSE, RMSE y RRMSE; según la versión instalada, algunos de estos pueden no devolverse, por lo que aquí se programan explícitamente.\nEl documento:\n\nrevisa la descomposición de sumas de cuadrados y por qué falla en modelos no lineales;\ndefine las variantes de \\(R^2\\) más usadas y sus propiedades;\nmuestra con ejemplos (simulados y reales) cuándo divergen; y\nevalúa mediante simulación su capacidad para elegir el modelo correcto, comparada con AIC/BIC."
   },
   {
-    "objectID": "index.html#contenido",
-    "href": "index.html#contenido",
-    "title": "Métodos estadísticos",
-    "section": "Contenido",
-    "text": "Contenido\n\nEstadística exploratoria: medidas numéricas y gráficos, caso univariado y multivariado.\nPruebas de normalidad univariadas: herramientas exploratorias y pruebas de hipótesis.\nPruebas de hipótesis para una y dos medias: incluye comparación de varianzas.\nPrueba de Shapiro-Wilk: caso univariado y multivariado.",
-    "crumbs": [
-      "Inicio"
-    ]
+    "objectID": "R2_modelos_no_lineales.html#descomposición-de-la-suma-de-cuadrados",
+    "href": "R2_modelos_no_lineales.html#descomposición-de-la-suma-de-cuadrados",
+    "title": "Coeficientes de determinación en modelos no lineales",
+    "section": "2.1 Descomposición de la suma de cuadrados",
+    "text": "2.1 Descomposición de la suma de cuadrados\nSea \\(y_i = f(\\mathbf{x}_i;\\boldsymbol\\theta) + \\varepsilon_i\\), \\(i=1,\\dots,n\\), con \\(\\hat y_i = f(\\mathbf{x}_i;\\hat{\\boldsymbol\\theta})\\) y residuales \\(e_i = y_i - \\hat y_i\\). Definimos\n\\[\nSS_T = \\sum_i (y_i-\\bar y)^2,\\qquad\nSS_M = \\sum_i (\\hat y_i-\\bar y)^2,\\qquad\nSS_R = \\sum_i e_i^2 .\n\\]\nComo \\(y_i-\\bar y = (\\hat y_i - \\bar y) + e_i\\), siempre se cumple la identidad\n\\[\nSS_T = SS_M + SS_R + 2\\sum_i e_i(\\hat y_i-\\bar y)\n     = SS_M + SS_R + 2\\sum_i e_i\\hat y_i - 2\\bar y\\sum_i e_i .\n\\tag{1}\\]\nEl término cruzado se anula sólo si (a) \\(\\sum_i e_i = 0\\) y (b) \\(\\sum_i e_i \\hat y_i = 0\\). Las condiciones de primer orden del ajuste por mínimos cuadrados son\n\\[\n\\sum_i e_i\\,\\frac{\\partial f(\\mathbf{x}_i;\\hat{\\boldsymbol\\theta})}{\\partial\\theta_j}=0,\n\\qquad j=1,\\dots,p .\n\\]\nDe aquí se deduce:\n\n(a) se cumple si el modelo tiene un intercepto libre (un parámetro aditivo, \\(\\partial f/\\partial\\theta_0 = 1\\));\n(b) se cumple si el modelo tiene un parámetro de escala lineal (\\(f = \\theta_1\\, g(\\mathbf{x};\\boldsymbol\\theta_{-1})\\), pues entonces \\(\\partial f/\\partial\\theta_1 = f/\\theta_1\\)).\n\nEn el modelo lineal con intercepto se cumplen ambas y la descomposición es exacta. Muchos modelos no lineales (logístico, Gompertz, Michaelis–Menten) tienen asíntota multiplicativa —se cumple (b)— pero no tienen intercepto, así que \\(\\sum e_i \\neq 0\\) y \\(SS_T \\neq SS_M + SS_R\\). Un semivariograma \\(\\gamma(h)=c_0 + c_1\\,\\rho(h;a)\\) cumple ambas: allí la descomposición sí es exacta."
   },
   {
-    "objectID": "index.html#requisitos",
-    "href": "index.html#requisitos",
-    "title": "Métodos estadísticos",
-    "section": "Requisitos",
-    "text": "Requisitos\nPara reproducir los ejemplos necesitas R y, de preferencia, RStudio. Al inicio de cada capítulo se indican los paquetes que se usan.",
-    "crumbs": [
-      "Inicio"
-    ]
+    "objectID": "R2_modelos_no_lineales.html#variantes-del-coeficiente-de-determinación",
+    "href": "R2_modelos_no_lineales.html#variantes-del-coeficiente-de-determinación",
+    "title": "Coeficientes de determinación en modelos no lineales",
+    "section": "2.2 Variantes del coeficiente de determinación",
+    "text": "2.2 Variantes del coeficiente de determinación\nKvålseth (1985) catalogó ocho expresiones equivalentes en el caso lineal. Las relevantes aquí son:\n\n\n\n\n\n\n\n\n\nMedida\nFórmula\nRango\nComentario\n\n\n\n\n\\(R^2_{M}\\) (“tradicional”, S&P 5.23)\n\\(SS_M/SS_T\\)\n\\([0,\\infty)\\)\nPuede superar 1 si \\(\\sum e_i\\neq 0\\). No mide error.\n\n\nPseudo-\\(R^2\\) (S&P 5.24; Kvålseth \\(R^2_1\\))\n\\(1 - SS_R/SS_T\\)\n\\((-\\infty,1]\\)\nCompara contra el modelo \\(\\hat y=\\bar y\\). Negativo si el modelo es peor que la media. Equivale a la eficiencia de Nash–Sutcliffe.\n\n\n\\(R^2\\) ajustado\n\\(1-\\dfrac{SS_R/(n-p)}{SS_T/(n-1)}\\)\n\\((-\\infty,1]\\)\nPenaliza el número de parámetros \\(p\\).\n\n\n\\(R^2\\) de correlación\n\\(\\operatorname{cor}(y,\\hat y)^2\\)\n\\([0,1]\\)\nInvariante a sesgo y escala: mide asociación, no ajuste.\n\n\n\\(R^2\\) no centrado\n\\(1 - SS_R/\\sum y_i^2\\)\n\\((-\\infty,1]\\)\nModelo nulo \\(\\hat y = 0\\); inflado cuando \\(\\bar y\\) es grande.\n\n\n\nPropiedades clave:\n\nPseudo-\\(R^2\\) es la única de estas que es una transformación monótona de \\(SS_R\\) para unos datos fijos: maximizarla equivale a minimizar el error, y por eso es la versión recomendable cuando se quiere reportar “un” \\(R^2\\).\n\\(R^2_M\\) puede crecer con modelos peores: basta que las predicciones estén más dispersas alrededor de \\(\\bar y\\).\n\\(\\operatorname{cor}(y,\\hat y)^2\\) puede ser cercano a 1 aunque las predicciones estén lejos de los datos (sesgo sistemático); es útil para validación observado vs. predicho sólo junto con una medida de sesgo.\nNinguna incluye un modelo nulo anidado en el modelo no lineal, de modo que no tiene la interpretación de “proporción de varianza explicada” ni una prueba \\(F\\) asociada."
+  },
+  {
+    "objectID": "R2_modelos_no_lineales.html#medidas-basadas-en-error",
+    "href": "R2_modelos_no_lineales.html#medidas-basadas-en-error",
+    "title": "Coeficientes de determinación en modelos no lineales",
+    "section": "2.3 Medidas basadas en error",
+    "text": "2.3 Medidas basadas en error\n\\[\n\\text{MSE}=\\frac{SS_R}{n-p},\\quad\n\\text{RMSE}=\\sqrt{SS_R/n},\\quad\n\\text{RRMSE}=\\frac{\\text{RMSE}}{\\bar y},\\quad\n\\text{AIC}=-2\\ell(\\hat{\\boldsymbol\\theta})+2(p+1).\n\\]\nSpiess y Neumeyer (2010) mostraron, en modelos farmacológicos y bioquímicos, que el \\(R^2\\) es poco sensible para discriminar entre modelos no lineales y recomiendan AIC/BIC o RMSE. La sección Sección 5 reproduce esa idea."
+  },
+  {
+    "objectID": "R2_modelos_no_lineales.html#ejemplo-1-crecimiento-logístico-con-modelos-competidores",
+    "href": "R2_modelos_no_lineales.html#ejemplo-1-crecimiento-logístico-con-modelos-competidores",
+    "title": "Coeficientes de determinación en modelos no lineales",
+    "section": "4.1 Ejemplo 1: crecimiento logístico con modelos competidores",
+    "text": "4.1 Ejemplo 1: crecimiento logístico con modelos competidores\nDatos simulados de una logística de 3 parámetros; se ajustan la logística (modelo verdadero), Gompertz y una exponencial (mal especificada).\n\n\nCódigo\nset.seed(123)\nx &lt;- seq(0, 20, length.out = 40)\ny &lt;- 10 / (1 + exp(-(x - 8) / 2)) + rnorm(40, 0, 0.6)\nd1 &lt;- data.frame(x, y)\n\nf_log  &lt;- nls(y ~ SSlogis(x, Asym, xmid, scal), data = d1)\nf_gomp &lt;- nls(y ~ SSgompertz(x, Asym, b2, b3),  data = d1)\nf_exp  &lt;- nls(y ~ a * exp(b * x), data = d1, start = list(a = 1, b = 0.1))\n\ntabla(list(Logistico = f_log, Gompertz = f_gomp, Exponencial = f_exp))\n\n\n              R2_M PseudoR2  R2adj  R2cor  R2unc (SSm+SSr)/SSt   sum_e   RMSE\nLogistico   0.9753   0.9826 0.9817 0.9826 0.9950        0.9927 -0.3530 0.5007\nGompertz    1.0236   0.9807 0.9796 0.9813 0.9945        1.0429  2.0669 0.5279\nExponencial 0.6559   0.7977 0.7924 0.8078 0.9420        0.8583 -6.8239 1.7078\n             RRMSE      AIC      BIC\nLogistico   0.0836  66.1725  72.9281\nGompertz    0.0881  70.4039  77.1594\nExponencial 0.2852 162.3321 167.3988\n\n\n\n\nCódigo\nxx &lt;- seq(0, 20, length.out = 200)\nplot(y ~ x, data = d1, pch = 19, col = \"grey40\",\n     main = \"Ejemplo 1: ajustes competidores\")\nlines(xx, predict(f_log,  data.frame(x = xx)), lwd = 2, col = 1)\nlines(xx, predict(f_gomp, data.frame(x = xx)), lwd = 2, col = 2, lty = 2)\nlines(xx, predict(f_exp,  data.frame(x = xx)), lwd = 2, col = 4, lty = 3)\nlegend(\"topleft\", c(\"Logístico\", \"Gompertz\", \"Exponencial\"),\n       col = c(1, 2, 4), lty = 1:3, lwd = 2, bty = \"n\")\n\n\n\n\n\n\n\n\n\nLectura. Pseudo-\\(R^2\\), \\(R^2\\) ajustado, RMSE y AIC ordenan los modelos de forma coherente. En cambio, \\(R^2_M\\) del Gompertz supera 1, porque \\(\\sum e_i \\neq 0\\) y \\((SS_M+SS_R)/SS_T&gt;1\\): según \\(R^2_M\\) el Gompertz sería “mejor” que el modelo verdadero, aunque su error es mayor. El \\(R^2\\) no centrado da valores cercanos a 1 incluso para la exponencial."
+  },
+  {
+    "objectID": "R2_modelos_no_lineales.html#ejemplo-2-michaelismenten-datos-reales-puromycin",
+    "href": "R2_modelos_no_lineales.html#ejemplo-2-michaelismenten-datos-reales-puromycin",
+    "title": "Coeficientes de determinación en modelos no lineales",
+    "section": "4.2 Ejemplo 2: Michaelis–Menten (datos reales Puromycin)",
+    "text": "4.2 Ejemplo 2: Michaelis–Menten (datos reales Puromycin)\n\n\nCódigo\nP &lt;- subset(Puromycin, state == \"treated\")\nf_mm &lt;- nls(rate ~ SSmicmen(conc, Vm, K), data = P)\ntabla(list(MichaelisMenten = f_mm))\n\n\n                  R2_M PseudoR2  R2adj  R2cor  R2unc (SSm+SSr)/SSt sum_e  RMSE\nMichaelisMenten 1.0581   0.9613 0.9574 0.9637 0.9956        1.0968 10.55 9.981\n                 RRMSE    AIC     BIC\nMichaelisMenten 0.0705 95.271 96.7257\n\n\nUn modelo bien especificado sobre datos reales: el pseudo-\\(R^2\\) es alto y creíble, pero \\(R^2_M &gt; 1\\). Reportar el “\\(R^2\\) tradicional” sin advertencia llevaría a un valor sin interpretación posible."
+  },
+  {
+    "objectID": "R2_modelos_no_lineales.html#ejemplo-3-un-mal-ajuste-que-parece-bueno",
+    "href": "R2_modelos_no_lineales.html#ejemplo-3-un-mal-ajuste-que-parece-bueno",
+    "title": "Coeficientes de determinación en modelos no lineales",
+    "section": "4.3 Ejemplo 3: un mal ajuste que parece bueno",
+    "text": "4.3 Ejemplo 3: un mal ajuste que parece bueno\nDatos con nivel alto y tendencia decreciente, ajustados con un modelo proporcional que pasa por el origen (\\(y = a\\,x\\)).\n\n\nCódigo\nset.seed(1)\nx3 &lt;- seq(1, 10, length.out = 30)\ny3 &lt;- 50 - 2 * x3 + rnorm(30, 0, 1)\nf_mal  &lt;- nls(y3 ~ a * x3,      start = list(a = 5))\nf_pot  &lt;- nls(y3 ~ a * x3^b,    start = list(a = 40, b = -0.1))\ntabla(list(Proporcional = f_mal, Potencia = f_pot))\n\n\n               R2_M PseudoR2    R2adj  R2cor  R2unc (SSm+SSr)/SSt    sum_e\nProporcional 9.7475 -14.8549 -14.8549 0.9735 0.6869       25.6024 290.5557\nPotencia     0.7970   0.8362   0.8304 0.8367 0.9968        0.9607  -0.4639\n                RMSE  RRMSE      AIC      BIC\nProporcional 22.0879 0.5652 274.8380 277.6404\nPotencia      2.2447 0.0574 139.6515 143.8551\n\n\n\n\nCódigo\nplot(x3, y3, pch = 19, col = \"grey40\", ylim = c(0, 60),\n     main = \"Ejemplo 3: modelo proporcional vs. potencia\")\nlines(x3, fitted(f_mal), col = 2, lwd = 2)\nlines(x3, fitted(f_pot), col = 4, lwd = 2, lty = 2)\nlegend(\"bottomleft\", c(\"y = a x\", \"y = a x^b\"), col = c(2, 4),\n       lty = 1:2, lwd = 2, bty = \"n\")\n\n\n\n\n\n\n\n\n\nLectura. El modelo proporcional es pésimo: pseudo-\\(R^2\\) fuertemente negativo (peor que predecir con \\(\\bar y\\)), mientras que \\(R^2_M\\) es muy superior a 1 y \\(\\operatorname{cor}(y,\\hat y)^2\\) es cercano a 1, pues la relación entre \\(y\\) y \\(\\hat y\\) es casi lineal… pero con pendiente negativa y enorme sesgo. El \\(R^2\\) no centrado también sugiere un ajuste aceptable. Sólo el pseudo-\\(R^2\\), RMSE y AIC señalan el problema."
+  },
+  {
+    "objectID": "R2_modelos_no_lineales.html#ejemplo-4-ajuste-de-un-semivariograma",
+    "href": "R2_modelos_no_lineales.html#ejemplo-4-ajuste-de-un-semivariograma",
+    "title": "Coeficientes de determinación en modelos no lineales",
+    "section": "4.4 Ejemplo 4: ajuste de un semivariograma",
+    "text": "4.4 Ejemplo 4: ajuste de un semivariograma\nUn semivariograma empírico simulado a partir de un modelo exponencial con pepita, ajustado con modelos exponencial y esférico por mínimos cuadrados ordinarios.\n\n\nCódigo\nset.seed(7)\nh   &lt;- seq(0.05, 2, length.out = 20)\ngam &lt;- 0.2 + 0.8 * (1 - exp(-h / 0.3)) + rnorm(20, 0, 0.04)\n\nf_vexp &lt;- nls(gam ~ c0 + c1 * (1 - exp(-h / a)),\n              start = list(c0 = 0.1, c1 = 1, a = 0.5))\nf_vsph &lt;- nls(gam ~ c0 + c1 * ifelse(h &lt; a, 1.5 * h / a - 0.5 * (h / a)^3, 1),\n              start = list(c0 = 0.1, c1 = 1, a = 1))\ntabla(list(Exponencial = f_vexp, Esferico = f_vsph))\n\n\n              R2_M PseudoR2  R2adj  R2cor  R2unc (SSm+SSr)/SSt sum_e   RMSE\nExponencial 0.9503   0.9503 0.9445 0.9503 0.9978             1     0 0.0428\nEsferico    0.9635   0.9635 0.9592 0.9635 0.9984             1     0 0.0367\n             RRMSE      AIC      BIC\nExponencial 0.0475 -61.3171 -57.3342\nEsferico    0.0407 -67.4845 -63.5016\n\n\nLectura. Como estos modelos tienen pepita aditiva (\\(c_0\\)) y meseta multiplicativa (\\(c_1\\)), se cumplen (a) y (b): \\(\\sum e_i \\approx 0\\), \\((SS_M+SS_R)/SS_T = 1\\) y \\(R^2_M\\) = pseudo-\\(R^2\\). Aun así, ambos modelos dan \\(R^2 \\approx 0.95\\) y la diferencia es mínima; en esta realización particular el esférico ajusta ligeramente mejor aunque el modelo generador es el exponencial. El \\(R^2\\) no sirve para elegir el modelo de variograma: conviene comparar con validación cruzada del kriging o con criterios de información (y, en la práctica, mínimos cuadrados ponderados por número de pares)."
   },
   {
     "objectID": "regresion_TAD.html",

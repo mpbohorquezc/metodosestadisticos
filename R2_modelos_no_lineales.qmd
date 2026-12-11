@@ -1,0 +1,388 @@
+---
+title: "Coeficientes de determinación en modelos no lineales"
+subtitle: "Bases teóricas y desempeño de `R2nls()` (statforbiology) y medidas afines"
+author: ""
+date: today
+lang: es
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: show
+    code-tools: true
+    df-print: kable
+    html-math-method: mathjax
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(fig.width = 7, fig.height = 4.5, fig.align = "center")
+```
+
+# Motivación
+
+En el modelo lineal con intercepto, ajustado por mínimos cuadrados, todas las
+definiciones habituales del coeficiente de determinación coinciden. En regresión
+no lineal esto deja de ser cierto: distintas fórmulas que en el caso lineal son
+algebraicamente equivalentes producen valores diferentes, algunos mayores que 1 y
+otros negativos. En CRAN, la función `R2nls()` del paquete **statforbiology**
+(Andrea Onofri) calcula para objetos `nls` y `drc` dos versiones del $R^2$ tomadas
+de Schabenberger y Pierce (2002): el $R^2$ "tradicional" (ec. 5.23) y un
+pseudo-$R^2$ (ec. 5.24). La documentación menciona además $R^2$ ajustado, MSE,
+RMSE y RRMSE; según la versión instalada, algunos de estos pueden no devolverse,
+por lo que aquí se programan explícitamente.
+
+El documento:
+
+1. revisa la descomposición de sumas de cuadrados y por qué falla en modelos no lineales;
+2. define las variantes de $R^2$ más usadas y sus propiedades;
+3. muestra con ejemplos (simulados y reales) cuándo divergen; y
+4. evalúa mediante simulación su capacidad para elegir el modelo correcto, comparada con AIC/BIC.
+
+# Bases teóricas
+
+## Descomposición de la suma de cuadrados
+
+Sea $y_i = f(\mathbf{x}_i;\boldsymbol\theta) + \varepsilon_i$, $i=1,\dots,n$, con
+$\hat y_i = f(\mathbf{x}_i;\hat{\boldsymbol\theta})$ y residuales $e_i = y_i - \hat y_i$.
+Definimos
+
+$$
+SS_T = \sum_i (y_i-\bar y)^2,\qquad
+SS_M = \sum_i (\hat y_i-\bar y)^2,\qquad
+SS_R = \sum_i e_i^2 .
+$$
+
+Como $y_i-\bar y = (\hat y_i - \bar y) + e_i$, siempre se cumple la identidad
+
+$$
+SS_T = SS_M + SS_R + 2\sum_i e_i(\hat y_i-\bar y)
+     = SS_M + SS_R + 2\sum_i e_i\hat y_i - 2\bar y\sum_i e_i .
+$$ {#eq-ident}
+
+El término cruzado se anula sólo si **(a)** $\sum_i e_i = 0$ y **(b)**
+$\sum_i e_i \hat y_i = 0$. Las condiciones de primer orden del ajuste por
+mínimos cuadrados son
+
+$$
+\sum_i e_i\,\frac{\partial f(\mathbf{x}_i;\hat{\boldsymbol\theta})}{\partial\theta_j}=0,
+\qquad j=1,\dots,p .
+$$
+
+De aquí se deduce:
+
+* **(a)** se cumple si el modelo tiene un **intercepto libre** (un parámetro
+  aditivo, $\partial f/\partial\theta_0 = 1$);
+* **(b)** se cumple si el modelo tiene un **parámetro de escala lineal**
+  ($f = \theta_1\, g(\mathbf{x};\boldsymbol\theta_{-1})$, pues entonces
+  $\partial f/\partial\theta_1 = f/\theta_1$).
+
+En el modelo lineal con intercepto se cumplen ambas y la descomposición es
+exacta. Muchos modelos no lineales (logístico, Gompertz, Michaelis–Menten) tienen
+asíntota multiplicativa —se cumple (b)— pero **no tienen intercepto**, así que
+$\sum e_i \neq 0$ y $SS_T \neq SS_M + SS_R$. Un semivariograma
+$\gamma(h)=c_0 + c_1\,\rho(h;a)$ cumple ambas: allí la descomposición sí es exacta.
+
+## Variantes del coeficiente de determinación
+
+Kvålseth (1985) catalogó ocho expresiones equivalentes en el caso lineal. Las
+relevantes aquí son:
+
+| Medida | Fórmula | Rango | Comentario |
+|---|---|---|---|
+| $R^2_{M}$ ("tradicional", S&P 5.23) | $SS_M/SS_T$ | $[0,\infty)$ | Puede superar 1 si $\sum e_i\neq 0$. No mide error. |
+| Pseudo-$R^2$ (S&P 5.24; Kvålseth $R^2_1$) | $1 - SS_R/SS_T$ | $(-\infty,1]$ | Compara contra el modelo $\hat y=\bar y$. Negativo si el modelo es peor que la media. Equivale a la eficiencia de Nash–Sutcliffe. |
+| $R^2$ ajustado | $1-\dfrac{SS_R/(n-p)}{SS_T/(n-1)}$ | $(-\infty,1]$ | Penaliza el número de parámetros $p$. |
+| $R^2$ de correlación | $\operatorname{cor}(y,\hat y)^2$ | $[0,1]$ | Invariante a sesgo y escala: mide asociación, no ajuste. |
+| $R^2$ no centrado | $1 - SS_R/\sum y_i^2$ | $(-\infty,1]$ | Modelo nulo $\hat y = 0$; inflado cuando $\bar y$ es grande. |
+
+Propiedades clave:
+
+* **Pseudo-$R^2$** es la única de estas que es una transformación monótona
+  de $SS_R$ para unos datos fijos: maximizarla equivale a minimizar el error, y
+  por eso es la versión recomendable cuando se quiere reportar "un" $R^2$.
+* **$R^2_M$** puede crecer con modelos peores: basta que las predicciones estén
+  más dispersas alrededor de $\bar y$.
+* **$\operatorname{cor}(y,\hat y)^2$** puede ser cercano a 1 aunque las
+  predicciones estén lejos de los datos (sesgo sistemático); es útil para
+  validación *observado vs. predicho* sólo junto con una medida de sesgo.
+* Ninguna incluye un modelo nulo **anidado** en el modelo no lineal, de modo que
+  no tiene la interpretación de "proporción de varianza explicada" ni una prueba
+  $F$ asociada.
+
+## Medidas basadas en error
+
+$$
+\text{MSE}=\frac{SS_R}{n-p},\quad
+\text{RMSE}=\sqrt{SS_R/n},\quad
+\text{RRMSE}=\frac{\text{RMSE}}{\bar y},\quad
+\text{AIC}=-2\ell(\hat{\boldsymbol\theta})+2(p+1).
+$$
+
+Spiess y Neumeyer (2010) mostraron, en modelos farmacológicos y bioquímicos, que el
+$R^2$ es poco sensible para discriminar entre modelos no lineales y recomiendan
+AIC/BIC o RMSE. La sección @sec-sim reproduce esa idea.
+
+# Implementación
+
+`r2_nl()` replica las dos cantidades de `statforbiology::R2nls()` y añade las demás.
+
+```{r}
+#| label: fun-r2
+r2_nl <- function(fit) {
+  yhat <- fitted(fit)
+  e    <- residuals(fit)
+  y    <- yhat + e
+  n <- length(y); p <- length(coef(fit))
+  SSt <- sum((y - mean(y))^2)
+  SSr <- sum(e^2)
+  SSm <- sum((yhat - mean(y))^2)
+  c(
+    R2_M      = SSm / SSt,                       # R2nls()$R2
+    PseudoR2  = 1 - SSr / SSt,                   # R2nls()$PseudoR2
+    R2adj     = 1 - (SSr / (n - p)) / (SSt / (n - 1)),
+    R2cor     = cor(y, yhat)^2,
+    R2unc     = 1 - SSr / sum(y^2),
+    `(SSm+SSr)/SSt` = (SSm + SSr) / SSt,         # = 1 sólo si la descomposición es exacta
+    sum_e     = sum(e),
+    RMSE      = sqrt(SSr / n),
+    RRMSE     = sqrt(SSr / n) / mean(y),
+    AIC       = AIC(fit),
+    BIC       = BIC(fit)
+  )
+}
+
+tabla <- function(lista) round(t(sapply(lista, r2_nl)), 4)
+```
+
+Comprobación contra el paquete (si está instalado):
+
+```{r}
+#| label: check-pkg
+if (requireNamespace("statforbiology", quietly = TRUE)) {
+  fit_chk <- nls(rate ~ SSmicmen(conc, Vm, K),
+                 data = subset(Puromycin, state == "treated"))
+  print(statforbiology::R2nls(fit_chk))
+  print(r2_nl(fit_chk)[c("R2_M", "PseudoR2")])
+} else {
+  message("Instale statforbiology: install.packages('statforbiology')")
+}
+```
+
+# Ejemplos
+
+## Ejemplo 1: crecimiento logístico con modelos competidores
+
+Datos simulados de una logística de 3 parámetros; se ajustan la logística
+(modelo verdadero), Gompertz y una exponencial (mal especificada).
+
+```{r}
+#| label: ej1
+set.seed(123)
+x <- seq(0, 20, length.out = 40)
+y <- 10 / (1 + exp(-(x - 8) / 2)) + rnorm(40, 0, 0.6)
+d1 <- data.frame(x, y)
+
+f_log  <- nls(y ~ SSlogis(x, Asym, xmid, scal), data = d1)
+f_gomp <- nls(y ~ SSgompertz(x, Asym, b2, b3),  data = d1)
+f_exp  <- nls(y ~ a * exp(b * x), data = d1, start = list(a = 1, b = 0.1))
+
+tabla(list(Logistico = f_log, Gompertz = f_gomp, Exponencial = f_exp))
+```
+
+```{r}
+#| label: ej1-fig
+xx <- seq(0, 20, length.out = 200)
+plot(y ~ x, data = d1, pch = 19, col = "grey40",
+     main = "Ejemplo 1: ajustes competidores")
+lines(xx, predict(f_log,  data.frame(x = xx)), lwd = 2, col = 1)
+lines(xx, predict(f_gomp, data.frame(x = xx)), lwd = 2, col = 2, lty = 2)
+lines(xx, predict(f_exp,  data.frame(x = xx)), lwd = 2, col = 4, lty = 3)
+legend("topleft", c("Logístico", "Gompertz", "Exponencial"),
+       col = c(1, 2, 4), lty = 1:3, lwd = 2, bty = "n")
+```
+
+**Lectura.** Pseudo-$R^2$, $R^2$ ajustado, RMSE y AIC ordenan los modelos de
+forma coherente. En cambio, $R^2_M$ del Gompertz **supera 1**, porque
+$\sum e_i \neq 0$ y $(SS_M+SS_R)/SS_T>1$: según $R^2_M$ el Gompertz sería
+"mejor" que el modelo verdadero, aunque su error es mayor. El $R^2$ no centrado
+da valores cercanos a 1 incluso para la exponencial.
+
+## Ejemplo 2: Michaelis–Menten (datos reales `Puromycin`)
+
+```{r}
+#| label: ej2
+P <- subset(Puromycin, state == "treated")
+f_mm <- nls(rate ~ SSmicmen(conc, Vm, K), data = P)
+tabla(list(MichaelisMenten = f_mm))
+```
+
+Un modelo bien especificado sobre datos reales: el pseudo-$R^2$ es alto y
+creíble, pero $R^2_M > 1$. Reportar el "$R^2$ tradicional" sin advertencia
+llevaría a un valor sin interpretación posible.
+
+## Ejemplo 3: un mal ajuste que parece bueno
+
+Datos con nivel alto y tendencia decreciente, ajustados con un modelo
+proporcional que pasa por el origen ($y = a\,x$).
+
+```{r}
+#| label: ej3
+set.seed(1)
+x3 <- seq(1, 10, length.out = 30)
+y3 <- 50 - 2 * x3 + rnorm(30, 0, 1)
+f_mal  <- nls(y3 ~ a * x3,      start = list(a = 5))
+f_pot  <- nls(y3 ~ a * x3^b,    start = list(a = 40, b = -0.1))
+tabla(list(Proporcional = f_mal, Potencia = f_pot))
+```
+
+```{r}
+#| label: ej3-fig
+plot(x3, y3, pch = 19, col = "grey40", ylim = c(0, 60),
+     main = "Ejemplo 3: modelo proporcional vs. potencia")
+lines(x3, fitted(f_mal), col = 2, lwd = 2)
+lines(x3, fitted(f_pot), col = 4, lwd = 2, lty = 2)
+legend("bottomleft", c("y = a x", "y = a x^b"), col = c(2, 4),
+       lty = 1:2, lwd = 2, bty = "n")
+```
+
+**Lectura.** El modelo proporcional es pésimo: pseudo-$R^2$ fuertemente
+**negativo** (peor que predecir con $\bar y$), mientras que
+$R^2_M$ es muy superior a 1 y $\operatorname{cor}(y,\hat y)^2$ es cercano a 1,
+pues la relación entre $y$ y $\hat y$ es casi lineal… pero con pendiente
+negativa y enorme sesgo. El $R^2$ no centrado también sugiere un ajuste
+aceptable. Sólo el pseudo-$R^2$, RMSE y AIC señalan el problema.
+
+## Ejemplo 4: ajuste de un semivariograma
+
+Un semivariograma empírico simulado a partir de un modelo exponencial con pepita,
+ajustado con modelos exponencial y esférico por mínimos cuadrados ordinarios.
+
+```{r}
+#| label: ej4
+set.seed(7)
+h   <- seq(0.05, 2, length.out = 20)
+gam <- 0.2 + 0.8 * (1 - exp(-h / 0.3)) + rnorm(20, 0, 0.04)
+
+f_vexp <- nls(gam ~ c0 + c1 * (1 - exp(-h / a)),
+              start = list(c0 = 0.1, c1 = 1, a = 0.5))
+f_vsph <- nls(gam ~ c0 + c1 * ifelse(h < a, 1.5 * h / a - 0.5 * (h / a)^3, 1),
+              start = list(c0 = 0.1, c1 = 1, a = 1))
+tabla(list(Exponencial = f_vexp, Esferico = f_vsph))
+```
+
+**Lectura.** Como estos modelos tienen pepita aditiva ($c_0$) y meseta
+multiplicativa ($c_1$), se cumplen (a) y (b): $\sum e_i \approx 0$,
+$(SS_M+SS_R)/SS_T = 1$ y $R^2_M$ = pseudo-$R^2$. Aun así, ambos modelos dan
+$R^2 \approx 0.95$ y la diferencia es mínima; en esta realización particular el
+esférico ajusta ligeramente mejor aunque el modelo generador es el exponencial.
+El $R^2$ no sirve para elegir el modelo de variograma: conviene comparar con
+validación cruzada del kriging o con criterios de información (y, en la
+práctica, mínimos cuadrados ponderados por número de pares).
+
+# Simulación: ¿qué medida elige el modelo correcto? {#sec-sim}
+
+Se generan 200 réplicas de una curva logística ($n=30$) para tres niveles de
+ruido y se ajustan tres modelos sigmoides: logístico (verdadero), Gompertz y
+Weibull de 4 parámetros. Para cada criterio se registra la proporción de veces
+que elige el modelo logístico, y la diferencia entre el mejor y el segundo mejor
+$R^2_{adj}$.
+
+```{r}
+#| label: sim
+#| cache: true
+ajusta <- function(expr) tryCatch(eval.parent(substitute(expr)),
+                                  error = function(e) NULL)
+
+una_replica <- function(sd) {
+  x <- seq(0, 20, length.out = 30)
+  y <- 10 / (1 + exp(-(x - 8) / 2)) + rnorm(30, 0, sd)
+  fits <- list(
+    Logistico = ajusta(nls(y ~ SSlogis(x, Asym, xmid, scal))),
+    Gompertz  = ajusta(nls(y ~ SSgompertz(x, Asym, b2, b3))),
+    Weibull   = ajusta(nls(y ~ SSweibull(x + 0.5, Asym, Drop, lrc, pwr)))
+  )
+  if (any(vapply(fits, is.null, logical(1)))) return(NULL)
+  m <- sapply(fits, r2_nl)
+  data.frame(
+    R2_M     = names(which.max(m["R2_M", ])),
+    PseudoR2 = names(which.max(m["PseudoR2", ])),
+    R2adj    = names(which.max(m["R2adj", ])),
+    R2cor    = names(which.max(m["R2cor", ])),
+    AIC      = names(which.min(m["AIC", ])),
+    BIC      = names(which.min(m["BIC", ])),
+    brecha   = -diff(sort(m["R2adj", ], decreasing = TRUE)[1:2])
+  )
+}
+
+set.seed(2026)
+niveles <- c(0.2, 0.5, 1)
+res <- lapply(niveles, function(s) {
+  r <- do.call(rbind, replicate(200, una_replica(s), simplify = FALSE))
+  crit <- c("R2_M", "PseudoR2", "R2adj", "R2cor", "AIC", "BIC")
+  c(sd = s, n_ok = nrow(r),
+    sapply(crit, function(k) mean(r[[k]] == "Logistico")),
+    brecha_mediana = median(r$brecha))
+})
+sim_tab <- as.data.frame(do.call(rbind, res))
+sim_tab
+```
+
+```{r}
+#| label: sim-fig
+crit <- c("R2_M", "PseudoR2", "R2adj", "R2cor", "AIC", "BIC")
+barplot(t(as.matrix(sim_tab[, crit])), beside = TRUE,
+        names.arg = paste("sd =", sim_tab$sd), ylim = c(0, 1),
+        col = hcl.colors(6, "Dark 3"),
+        ylab = "Proporción de selección del modelo verdadero",
+        legend.text = crit, args.legend = list(x = "topright", bty = "n", cex = .8))
+abline(h = 1/3, lty = 2)
+```
+
+**Lectura.**
+
+* $R^2_M$ (el "tradicional") prácticamente **nunca** elige el modelo verdadero:
+  premia la dispersión de los valores ajustados, no la cercanía a los datos.
+* El pseudo-$R^2$ (sin penalización) se degrada rápidamente con el ruido, porque
+  favorece al Weibull, que tiene un parámetro más.
+* $R^2_{adj}$ mejora, pero AIC y, sobre todo, BIC aciertan con mayor frecuencia.
+* La brecha mediana de $R^2_{adj}$ entre el primer y el segundo modelo es del
+  orden de $10^{-3}$ o menor: los tres modelos tienen "$R^2 \approx 0.99$".
+  Una diferencia en el tercer decimal del $R^2$ no es evidencia para preferir
+  un modelo no lineal sobre otro.
+
+# Recomendaciones
+
+1. Si se reporta un $R^2$ para un modelo no lineal, usar el **pseudo-$R^2$**
+   $1-SS_R/SS_T$ (o su versión ajustada) y decir explícitamente qué fórmula se usó.
+2. Evitar $SS_M/SS_T$: puede superar 1 y no ordena los modelos por calidad de ajuste.
+3. No usar $\operatorname{cor}(y,\hat y)^2$ como medida de ajuste sin una medida
+   de sesgo (intercepto y pendiente de observado vs. predicho; ver
+   `nlraa::IA_tab()`).
+4. Para **comparar modelos**, preferir AIC/BIC, validación cruzada o RMSE de
+   predicción. El $R^2$ es descriptivo, no un criterio de selección.
+5. Revisar $(SS_M+SS_R)/SS_T$ y $\sum e_i$: indican si la interpretación
+   "proporción de variabilidad explicada" tiene sentido para ese modelo.
+6. Para modelos no lineales mixtos (`nlme`), existen $R^2$ marginal y condicional
+   (`nlraa::R2M()`, basados en Nakagawa y Schielzeth, 2013), con las mismas
+   cautelas.
+
+# Referencias
+
+* Kvålseth, T. O. (1985). Cautionary note about $R^2$. *The American Statistician*, 39(4), 279–285.
+* Nakagawa, S., y Schielzeth, H. (2013). A general and simple method for obtaining $R^2$ from generalized linear mixed-effects models. *Methods in Ecology and Evolution*, 4(2), 133–142.
+* Nash, J. E., y Sutcliffe, J. V. (1970). River flow forecasting through conceptual models part I. *Journal of Hydrology*, 10(3), 282–290.
+* Onofri, A. Paquete **statforbiology** (CRAN), función `R2nls()`.
+* Miguez, F. Paquete **nlraa** (CRAN), funciones `IA_tab()` y `R2M()`.
+* Schabenberger, O., y Pierce, F. J. (2002). *Contemporary Statistical Models for the Plant and Soil Sciences*. CRC Press. (Ecs. 5.23–5.24, p. 211–212.)
+* Spiess, A.-N., y Neumeyer, N. (2010). An evaluation of $R^2$ as an inadequate measure for nonlinear models in pharmacological and biochemical research: a Monte Carlo approach. *BMC Pharmacology*, 10, 6.
+
+```{r}
+#| label: session
+sessionInfo()
+```
