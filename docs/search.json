@@ -349,7 +349,17 @@
     "href": "index.html#contenido",
     "title": "Métodos estadísticos",
     "section": "Contenido",
-    "text": "Contenido\n\nEstadística exploratoria: medidas numéricas y gráficos, caso univariado y multivariado.\nDistribuciones continuas de probabilidad Distribuciones continuas de probabilidad\nPruebas de normalidad univariadas: herramientas exploratorias y pruebas de hipótesis.\nPruebas de hipótesis para una y dos medias: incluye comparación de varianzas.\nPrueba de Shapiro-Wilk: caso univariado y multivariado.\nRegresión lineal múltiple: ejemplo paso a paso, estimación inferencia, validación de supuestos, medidas de calidad.\nPseudo R²2s para modelos no lineales: Opciones alternativas al \\(R^2\\) cuando el \\(R^2\\) no es válido ## Requisitos\n\nPara reproducir los ejemplos necesitas R y, de preferencia, RStudio. Al inicio de cada capítulo se indican los paquetes que se usan.",
+    "text": "Contenido\n\nEstadística exploratoria: medidas numéricas y gráficos, caso univariado y multivariado.\nDistribuciones continuas de probabilidad: principales distribuciones continuas de probabilidad.\nPruebas de normalidad univariadas: herramientas exploratorias y pruebas de hipótesis.\nPruebas de hipótesis para una y dos medias: incluye comparación de varianzas.\nPrueba de Shapiro-Wilk: caso univariado y multivariado.\nRegresión lineal múltiple: ejemplo paso a paso, estimación inferencia, validación de supuestos, medidas de calidad.\nPseudo R² para modelos no lineales: opciones alternativas al \\(R^2\\) cuando el \\(R^2\\) no es válido.",
+    "crumbs": [
+      "Inicio"
+    ]
+  },
+  {
+    "objectID": "index.html#requisitos",
+    "href": "index.html#requisitos",
+    "title": "Métodos estadísticos",
+    "section": "Requisitos",
+    "text": "Requisitos\nPara reproducir los ejemplos necesitas R y, de preferencia, RStudio. Al inicio de cada capítulo se indican los paquetes que se usan.",
     "crumbs": [
       "Inicio"
     ]

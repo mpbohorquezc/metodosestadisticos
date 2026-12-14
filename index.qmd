@@ -10,12 +10,13 @@ la teoría con ejemplos completos en R que se pueden reproducir.
 ## Contenido
 
 1. [Estadística exploratoria](Exploratoria.qmd): medidas numéricas y gráficos, caso univariado y multivariado.
-2. [Distribuciones continuas de probabilidad](Distribuciones continuas de probabilidad.qmd) Distribuciones continuas de probabilidad
+2. [Distribuciones continuas de probabilidad](<Distribuciones continuas de probabilidad.qmd>): principales distribuciones continuas de probabilidad.
 3. [Pruebas de normalidad univariadas](PresentaciónPRuebasNormalidad.qmd): herramientas exploratorias y pruebas de hipótesis.
 4. [Pruebas de hipótesis para una y dos medias](PruebHipUnaYDosMedias_var.qmd): incluye comparación de varianzas.
 5. [Prueba de Shapiro-Wilk](prueba_shapiro_wilk.qmd): caso univariado y multivariado.
 6. [Regresión lineal múltiple](regresion_TAD.qmd): ejemplo paso a paso, estimación inferencia, validación de supuestos, medidas de calidad.
-7. [Pseudo R²2s para modelos no lineales](R2_modelos_no_lineales.qmd): Opciones alternativas al $R^2$ cuando el $R^2$ no es válido 
+7. [Pseudo R² para modelos no lineales](R2_modelos_no_lineales.qmd): opciones alternativas al $R^2$ cuando el $R^2$ no es válido.
+
 ## Requisitos
 
 Para reproducir los ejemplos necesitas [R](https://cran.r-project.org/) y, de preferencia,
