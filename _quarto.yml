@@ -18,14 +18,16 @@ website:
         text: "Estadística exploratoria: medidas numéricas y gráficos, univariada y multivariada"
       - href: PresentaciónPRuebasNormalidad.qmd
         text: "Pruebas de normalidad univariadas: herramientas exploratorias y pruebas de hipótesis"
+      - href: Distribuciones continuas de probabilidad.qmd
+        text: Distribuciones continuas de probabilidad
       - href: PruebHipUnaYDosMedias_var.qmd
         text: "Pruebas de hipótesis para una y dos medias (varianzas)"
       - href: prueba_shapiro_wilk.qmd
         text: "Prueba de Shapiro-Wilk, caso univariado y multivariado"
       - href: regresion_TAD.qmd
-        text: "Regresiòn lineal simple y múltiple, ejemplos"
+        text: "Regresión lineal simple y múltiple, ejemplos"
       - href: R2_modelos_no_lineales.qmd
-        text: "Pseudo R2s para modelos no lineales"
+        text: "Pseudo R²s para modelos no lineales"
 format:
   html:
     theme: cosmo

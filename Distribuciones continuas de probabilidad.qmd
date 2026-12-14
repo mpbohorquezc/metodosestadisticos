@@ -1,0 +1,125 @@
+---
+title: "Distribuciones de probabilidad continuas"
+author: "Martha Bohorquez"
+format: html
+editor: visual
+---
+
+# Distribuciones de Probabilidad Continuas
+
+En este capítulo se generan muestras sintéticas de tamaño $n = 1000$ para cinco distribuciones de probabilidad continuas clásicas utilizando **R**, se calculan sus medidas descriptivas básicas y se visualizan sus histogramas junto con la curva de densidad estimada.
+
+## Configuración y Generación de Datos
+
+Primero, cargamos las librerías necesarias (`moments` para asimetría y curtosis, y `knitr` para formatear tablas) y fijamos una semilla (`set.seed`) para garantizar la reproducibilidad de los resultados.
+
+```{r}
+#| label: setup-datos
+#| message: false
+#| warning: false
+
+# Verificar e instalar paquetes si no están disponibles
+paquetes <- c("moments", "knitr")
+nuevos <- paquetes[!(paquetes %in% installed.packages()[, "Package"])]
+if (length(nuevos)) install.packages(nuevos)
+
+library(moments)
+library(knitr)
+
+# Fijar semilla y tamaño de muestra
+set.seed(123)
+n <- 1000
+
+# Generar el data.frame con las 5 distribuciones continuas
+datos <- data.frame(
+  Normal      = rnorm(n, mean = 50, sd = 10),
+  Uniforme    = runif(n, min = 10, max = 90),
+  Exponencial = rexp(n, rate = 0.2),          # Media teórica = 1 / 0.2 = 5
+  Gamma       = rgamma(n, shape = 2, scale = 3),
+  Beta        = rbeta(n, shape1 = 2, shape2 = 5)
+)
+```
+
+## Medidas Descriptivas Básicas
+
+Calculamos para cada variable la media, mediana, varianza, el coeficiente de asimetría (*skewness*) y la curtosis de Pearson (*kurtosis*, donde una distribución normal tiene un valor de referencia igual a $3$).
+
+```{r}
+#| label: tbl-resumen
+#| tbl-cap: "Medidas descriptivas básicas para muestras de n = 1000 observaciones."
+
+calcular_metricas <- function(x) {
+  c(
+    Media      = mean(x),
+    Mediana    = median(x),
+    Varianza   = var(x),
+    Asimetria  = skewness(x),
+    Curtosis   = kurtosis(x)
+  )
+}
+
+tabla_resumen <- t(sapply(datos, calcular_metricas))
+
+kable(
+  tabla_resumen,
+  digits = 4,
+  align = "rrrrr"
+)
+```
+
+### Interpretación rápida
+
+* **Simetría:** Las distribuciones **Normal** y **Uniforme** presentan coeficientes de asimetría cercanos a $0$, por lo que su media y mediana prácticamente coinciden.
+* **Sesgo positivo:** Las distribuciones **Exponencial**, **Gamma** y **Beta(2,5)** exhiben colas largas hacia la derecha ($\text{Asimetría} > 0$), desplazando la media por encima de la mediana.
+* **Curtosis:** La distribución **Uniforme** es platicúrtica ($\text{Curtosis} \approx 1.8 < 3$), mientras que la **Exponencial** es marcadamente leptocúrtica ($\text{Curtosis} \approx 9 > 3$).
+
+## Histogramas y Curvas de Densidad
+
+A continuación se presentan los histogramas en escala de densidad para cada conjunto de datos, superponiendo la estimación de densidad por núcleo (línea negra), la **media** (línea roja continua) y la **mediana** (línea azul discontinua).
+
+```{r}
+#| label: fig-histogramas
+#| fig-cap: "Histogramas de densidad, media y mediana por distribución continua."
+#| fig-width: 10
+#| fig-height: 7
+
+par(mfrow = c(2, 3), mar = c(4, 4, 3, 1))
+
+colores <- c("#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974")
+
+for (i in seq_along(datos)) {
+  nombre <- names(datos)[i]
+  variable <- datos[[i]]
+  
+  hist(
+    variable,
+    breaks = 30,
+    probability = TRUE,
+    col = adjustcolor(colores[i], alpha.f = 0.65),
+    border = "white",
+    main = paste("Distribución", nombre),
+    xlab = "Valor",
+    ylab = "Densidad"
+  )
+  
+  # Curva de densidad suavizada
+  lines(density(variable), col = "black", lwd = 2)
+  
+  # Líneas verticales de tendencia central
+  abline(v = mean(variable), col = "red", lwd = 2, lty = 1)
+  abline(v = median(variable), col = "blue", lwd = 2, lty = 2)
+  
+  legend(
+    "topright",
+    legend = c("Densidad", "Media", "Mediana"),
+    col = c("black", "red", "blue"),
+    lty = c(1, 1, 2),
+    lwd = 2,
+    bty = "n",
+    cex = 0.85
+  )
+}
+
+# Restaurar parámetros gráficos
+par(mfrow = c(1, 1))
+```
